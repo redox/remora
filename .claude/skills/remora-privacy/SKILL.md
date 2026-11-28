@@ -20,7 +20,7 @@ the code that enforces them.
   Recheck recording IDs against current permissions and exclusions before replaying chat replies.
   Notes are generated on-device. With automatic recording enabled and a saved transcription API key,
   verified meeting-app audio and unmuted microphone audio are compressed in RAM and may be sent
-  to OpenAI only after the recording ends. Recheck permission, generation, exclusions and key for every request. Chrome’s process audio can include other tabs. Audio stays local without a key.
+  to OpenAI only after the recording ends. Each meeting passage can carry up to 200 literal spelling hints from its verified title, time-matched captions and, when background memory is enabled, currently allowed written evidence for wiki terms. Revalidate learned evidence before upload. Recheck permission, generation, exclusions and key for every request. Chrome’s process audio can include other tabs. Audio stays local without a key.
   No analytics, crash reporting, remote config, fonts, CDNs or "phone home".
   [Meeting sources design](../../../docs/design.md#mcp-and-meeting-sources)
 - Speech-to-text defaults to Apple's local recognizer. A saved project key in Dictation settings

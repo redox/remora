@@ -13,7 +13,7 @@ struct MeetingCloudAudioTests {
         var segments: [MeetingAudioSegment] = []
         var sent: [Data] = []
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .fr, micAllowed: true,
-            cloudTranscribe: { wav in sent.append(wav); return "Some words" },
+            cloudTranscribe: { wav, _ in sent.append(wav); return "Some words" },
             onSegment: { segments.append($0) }, onInterrupted: { Issue.record("Unexpected interruption") })
         let remote = try #require(hardware.remote)
         let mic = try #require(hardware.mic)
@@ -44,7 +44,7 @@ struct MeetingCloudAudioTests {
                                                 hostTime: { clock.withLock { $0 } })
         var samples: [Int] = []
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .fr, micAllowed: true,
-            cloudTranscribe: { wav in
+            cloudTranscribe: { wav, _ in
                 samples += stride(from: 44, to: wav.count, by: 2).map { Int(wav[$0]) + Int(wav[$0 + 1]) * 256 }
                 return "Final word"
             }, onSegment: { _ in }, onInterrupted: { Issue.record("Unexpected interruption") })
@@ -122,7 +122,7 @@ struct MeetingCloudAudioTests {
                                                 hostTime: { clock.withLock { $0 } })
         var uploads = 0
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .fr, micAllowed: false,
-            cloudTranscribe: { _ in uploads += 1; return "Words" }, onSegment: { _ in }, onInterrupted: {})
+            cloudTranscribe: { _, _ in uploads += 1; return "Words" }, onSegment: { _ in }, onInterrupted: {})
         for second in 0..<3 {
             hardware.remote?.append(Self.tone(123), hostTime: AVAudioTime.hostTime(forSeconds: Double(second)))
         }
@@ -142,7 +142,7 @@ struct MeetingCloudAudioTests {
         let started = Locked(false)
         let cancelled = Locked(false)
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
-            cloudTranscribe: { _ in
+            cloudTranscribe: { _, _ in
                 started.withLock { $0 = true }
                 do { try await Task.sleep(for: .seconds(60)) } catch { cancelled.withLock { $0 = true } }
                 return "Late result"
@@ -168,7 +168,7 @@ struct MeetingCloudAudioTests {
             let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
                                                     hostTime: { clock.withLock { $0 } })
             try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
-                cloudTranscribe: { wav in
+                cloudTranscribe: { wav, _ in
                     samples.append(contentsOf: wav.dropFirst(44).withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) })
                     return "Words"
                 }, timelineOrigin: 0, onSegment: { starts.append($0.startSeconds) }, onInterrupted: {})
@@ -203,7 +203,7 @@ struct MeetingCloudAudioTests {
         let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
                                                 hostTime: { clock.withLock { $0 } })
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
-            cloudTranscribe: { _ in Issue.record("Discarded audio was uploaded"); return "" },
+            cloudTranscribe: { _, _ in Issue.record("Discarded audio was uploaded"); return "" },
             onSegment: { _ in }, onInterrupted: {})
         hardware.remote?.append(Self.tone(100), hostTime: 0)
         clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 2) }
@@ -234,7 +234,8 @@ struct MeetingCloudAudioTests {
         try archive.endPassage()
         let passage = try #require(archive.passages.first)
         var uploads: [Data] = []
-        let result = try await MeetingCloudChannel.transcribe(passage) { audio in
+        let result = try await MeetingCloudChannel.transcribe(passage) { audio, times in
+            #expect(times == passage.start...passage.end)
             uploads.append(audio)
             if uploads.count == 1 { throw OpenAITranscription.Failure.httpStatus(503) }
             return "Recovered"
@@ -251,7 +252,7 @@ struct MeetingCloudAudioTests {
         for status in [401, 429] {
             var attempts = 0
             await #expect(throws: OpenAITranscription.Failure.httpStatus(status)) {
-                try await MeetingCloudChannel.transcribe(passage) { _ in
+                try await MeetingCloudChannel.transcribe(passage) { _, _ in
                     attempts += 1
                     throw OpenAITranscription.Failure.httpStatus(status)
                 }
@@ -266,7 +267,7 @@ struct MeetingCloudAudioTests {
         let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
                                                 hostTime: { clock.withLock { $0 } })
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
-            cloudTranscribe: { _ in throw OpenAITranscription.Failure.httpStatus(503) },
+            cloudTranscribe: { _, _ in throw OpenAITranscription.Failure.httpStatus(503) },
             onSegment: { _ in Issue.record("Failed upload delivered text") }, onInterrupted: {})
         hardware.remote?.append(Self.tone(100), hostTime: 0)
         clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 2) }
@@ -283,7 +284,7 @@ struct MeetingCloudAudioTests {
                                                 hostTime: { clock.withLock { $0 } })
         var uploads = 0
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
-            cloudTranscribe: { _ in uploads += 1; return "Words" },
+            cloudTranscribe: { _, _ in uploads += 1; return "Words" },
             onSegment: { _ in }, onInterrupted: { Issue.record("Unexpected interruption") })
         for second in 1...3 {
             hardware.remote?.append(Self.tone(100), hostTime: AVAudioTime.hostTime(forSeconds: Double(second)))
@@ -302,7 +303,7 @@ struct MeetingCloudAudioTests {
                                                 hostTime: { clock.withLock { $0 } })
         var sent = 0
         try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: true,
-            cloudTranscribe: { wav in sent += wav.count - 44; return "Words" },
+            cloudTranscribe: { wav, _ in sent += wav.count - 44; return "Words" },
             onSegment: { _ in }, onInterrupted: { Issue.record("Unexpected interruption") })
         let remote = try #require(hardware.remote)
         remote.append(Self.tone(100), hostTime: AVAudioTime.hostTime(forSeconds: 1))

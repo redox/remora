@@ -48,14 +48,20 @@ public struct OpenAITranscription: Sendable {
         return identity
     }
 
-    public func transcribe(_ wav: Data, key: String) async throws -> String {
+    public func transcribe(_ wav: Data, key: String, keywords: [String] = []) async throws -> String {
         guard let key = Self.normalizedKey(key) else { throw Failure.invalidKey }
         guard !wav.isEmpty, wav.count <= Self.maximumAudioBytes else { throw Failure.invalidAudio }
         try Task.checkCancellation()
         let boundary = UUID().uuidString
-        var body = Data(("--\(boundary)\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n\(Self.modelID)\r\n" +
-                         "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"dictation.wav\"\r\n" +
-                         "Content-Type: audio/wav\r\n\r\n").utf8)
+        func field(_ name: String, _ value: String) -> Data {
+            Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8)
+        }
+        var body = field("model", Self.modelID)
+        for word in keywords.lazy.filter(TranscriptionKeyword.accepts).prefix(TranscriptionKeyword.limit) {
+            body.append(field("keywords[]", word))
+        }
+        body.append(contentsOf: ("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"dictation.wav\"\r\n" +
+                                 "Content-Type: audio/wav\r\n\r\n").utf8)
         body.append(wav)
         body.append(contentsOf: "\r\n--\(boundary)--\r\n".utf8)
 

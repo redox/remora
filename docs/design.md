@@ -445,6 +445,21 @@ short PCM blocks with LZFSE. The retained size grows with the duration and signa
 Quitting loses the unfinished audio. Post-call transcription expands one passage at a time per
 track into a 16 kHz mono WAV. It prefers sustained pauses and separates capture intervals. Two
 minutes of continuous speech also ends a passage to bound request size and processing time.
+Each passage can carry up to 200 literal spelling hints. The Mac collects names from the verified
+title and time-matched captions. When background memory is enabled, it also considers names and
+short aliases of recently seen organisations, projects, tools and topics in the local wiki.
+A learned spelling requires a current, allowed written capture containing that term. A term
+used on at least two distinct capture days can qualify on its own. Direct mentions and terms
+sharing written evidence with a name in the title rank above general vocabulary. A caption
+that splits a known name across two words boosts it only with that independent project evidence.
+The selector can return an empty list. It keeps evidence IDs and hashes in RAM for this recording
+and checks them again for each upload. Forgetting a source or changing exclusions can remove
+its hints. The request contains spellings only. Similar pronunciations can still be ambiguous.
+The offline hint-budget tests compare selection and request bytes at 0, 10, 50 and 200 hints.
+For an opt-in acoustic comparison, `python3 scripts/benchmark_transcription_hints.py --live`
+sends synthetic clips to the production transcription model using the environment’s project key.
+It reports the expected phrase separately from brand insertions in ordinary French and English.
+The isolated pronunciation has no reference spelling and is left unscored.
 Each request rechecks the original key, capture permissions, exclusions and data generation. A
 502, 503 or 504 response allows one retry through the same checks. Removing or changing the key
 discards pending cloud audio. A request already sent is subject to the configured API project.

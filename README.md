@@ -131,7 +131,8 @@ and lets you stop for the rest of the call.
 Without an OpenAI transcription key, choose English or French and install its Mac speech model.
 With a key saved in **Settings › Dictation › OpenAI transcription**, Remora sends eligible meeting
 audio to OpenAI after the recording ends, under your API project. During the call, Remora keeps
-verified audio compressed in memory. If the call disappears briefly, capture stops. Verifying
+verified audio compressed in memory. Each OpenAI request can include spelling hints selected automatically
+from the verified title and captions. With background memory enabled, eligible written evidence can also supply recurring brand names and project jargon. If the call disappears briefly, capture stops. Verifying
 the same call and source window within 30 seconds lets recording continue in the same entry.
 
 Both modes capture the meeting app’s output and your microphone while the meeting shows it is

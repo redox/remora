@@ -104,8 +104,7 @@ to mute can take time to appear through Accessibility. Use Stop in the menu bar 
 Without a saved transcription key, Apple Speech transcribes the recording on this Mac in the
 selected meeting language. With a key, Remora sends eligible portions of the meeting app audio
 and unmuted microphone audio to OpenAI only after the recording ends. During the call, verified
-audio is compressed in memory. Quitting Remora discards any unfinished audio. The transcription request carries audio
-and the model name. OpenAI receives speech as recorded and detects the language. Remora redacts
+audio is compressed in memory. Quitting Remora discards any unfinished audio. Each request carries the audio, model name and up to 200 spelling hints. Remora selects terms on this Mac from the verified title and captions. With background memory enabled, the shortlist can also include recurring brands and jargon, or terms associated with the meeting topic, from eligible written captures cited by the local wiki. Only the selected words and short phrases are included as hints. The hint list exists only in memory. OpenAI receives speech as recorded and detects the language. Remora redacts
 the returned text before saving it and generates meeting notes on the Mac. Removing the key selects Apple Speech for future meetings.
 
 When Remora loses sight of a call, it closes both audio inputs. If the same allowed call and window

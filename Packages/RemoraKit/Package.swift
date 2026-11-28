@@ -73,7 +73,8 @@ let package = Package(
         .testTarget(name: "MemoryTests", dependencies: ["Memory", "LLMTestSupport", "Storage", "LLM", "Capture", "Retrieval", "Redaction", "Embeddings",
                                                   .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "LifecycleTests", dependencies: ["Lifecycle"]),
-        .testTarget(name: "DictationTests", dependencies: ["Dictation", "LLM", "LLMTestSupport", "Storage", "Rewrite", "Capture", "Input"]),
+        .testTarget(name: "DictationTests", dependencies: ["Dictation", "LLM", "LLMTestSupport", "Storage", "Rewrite", "Capture", "Input"],
+                    resources: [.copy("Fixtures/so-rare.wav")]),
         .testTarget(name: "ClientConfigTests", dependencies: ["ClientConfig"]),
     ],
     swiftLanguageModes: [.v6]

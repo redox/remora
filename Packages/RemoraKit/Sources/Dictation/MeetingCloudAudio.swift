@@ -5,7 +5,7 @@ import Synchronization
 
 /// This closure runs immediately before a verified WAV is sent. The owner rechecks permission,
 /// provider and source policy there, and uses the user's project-key transcription client.
-public typealias MeetingCloudTranscribe = @MainActor @Sendable (Data) async throws -> String
+public typealias MeetingCloudTranscribe = @MainActor @Sendable (Data, ClosedRange<TimeInterval>) async throws -> String
 
 struct MeetingCloudPiece: Sendable {
     let audio: AnalyzerInput
@@ -160,12 +160,12 @@ final class MeetingCloudStaging: Sendable {
         do {
             let text: String
             do {
-                text = try await upload(wav)
+                text = try await upload(wav, passage.start...passage.end)
             } catch OpenAITranscription.Failure.httpStatus(let status) where [502, 503, 504].contains(status) {
                 // The upload closure rechecks this recording, its key and its permissions on each attempt.
                 try await Task.sleep(for: .milliseconds(500))
                 try Task.checkCancellation()
-                text = try await upload(wav)
+                text = try await upload(wav, passage.start...passage.end)
             }
             try Task.checkCancellation()
             return TranscriberResult(text: text, isFinal: true, startSeconds: passage.start, endSeconds: passage.end)

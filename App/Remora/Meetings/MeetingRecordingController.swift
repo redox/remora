@@ -32,6 +32,8 @@ final class MeetingRecordingController {
         }
         var meeting: VerifiedMeeting
         var transcript = MeetingTranscript()
+        var vocabulary: MeetingVocabulary?
+        var spellingHints: MeetingSpellingHints?
         var observer: AXNotificationObserver?
         var lastVerified: TimeInterval = 0
         var observingCall = false
@@ -42,6 +44,7 @@ final class MeetingRecordingController {
         init(_ meeting: VerifiedMeeting, generation: Int, language: DictationLocale, transcriptionKey: String?) {
             self.language = language
             self.transcriptionKey = transcriptionKey
+            spellingHints = transcriptionKey.map { _ in MeetingSpellingHints(title: meeting.context.windowTitle) }
             self.meeting = meeting
             self.generation = generation
         }
@@ -248,6 +251,7 @@ final class MeetingRecordingController {
                         status = "Recording \(meeting.client.displayName)"
                     }
                     for caption in meeting.captions where !active.meeting.captions.contains(caption) {
+                        if active.observingCall { active.spellingHints?.observe(caption: caption.text, at: observationStart) }
                         if let speaker = caption.speaker {
                             active.transcript.captions.observe(text: caption.text, speaker: speaker, at: active.audio.elapsedSeconds)
                         }
@@ -442,10 +446,23 @@ final class MeetingRecordingController {
 
     private func cloudTranscriber(for recording: Recording) -> MeetingCloudTranscribe? {
         guard let key = recording.transcriptionKey else { return nil }
-        return { [weak self, weak recording] audio in
+        return { [weak self, weak recording] audio, passage in
             guard let self, let recording, self.mayTranscribe(recording, key: key) else { throw CancellationError() }
-            let text = try await self.openAITranscription.transcribe(audio, key: key)
+            let db = self.env.db
+            let local = recording.spellingHints?.keywords(during: passage) ?? []
+            var keywords = local
+            var access: MeetingVocabulary.Access?
+            if let vocabulary = recording.vocabulary, let hints = recording.spellingHints,
+               let before = try? MeetingVocabulary.Access(db),
+               let ranked = try? await vocabulary.keywords(for: hints, during: passage, in: db),
+               before == (try? MeetingVocabulary.Access(db)), ranked != local {
+                keywords = ranked
+                access = before
+            }
             guard self.mayTranscribe(recording, key: key) else { throw CancellationError() }
+            let text = try await self.openAITranscription.transcribe(audio, key: key, keywords: keywords)
+            guard self.mayTranscribe(recording, key: key),
+                  access == nil || access == (try? MeetingVocabulary.Access(db)) else { throw CancellationError() }
             return text
         }
     }
@@ -521,6 +538,9 @@ final class MeetingRecordingController {
             active = nil
             defer { finalizing.removeValue(forKey: id) }
             check()
+            if let key = recording.transcriptionKey, let hints = recording.spellingHints, mayTranscribe(recording, key: key) {
+                recording.vocabulary = try? await MeetingVocabulary.prepare(env.db, for: hints)
+            }
             var failure: String?
             for interval in recording.sealedIntervals + [recording.audio] {
                 guard !Task.isCancelled else { return }
