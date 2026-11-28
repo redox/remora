@@ -316,10 +316,10 @@ private let richNotice = "This field has attachments or formatting Remora can't 
     #expect(RewriteFlow.notice(for: RewriteError.richContent)?.text == richNotice)
 }
 
-@Test func editBarFooterNamesTheRoundsBackend() {
-    #expect(RewriteFlow.editBarFooter(backend: .siwc, fieldOnly: false) == "Using ChatGPT plan")
+@Test func editBarFooterOmitsTheChatGPTPlanAndKeepsScopeAndRoutingDetails() {
+    #expect(RewriteFlow.editBarFooter(backend: .siwc, fieldOnly: false) == nil)
     #expect(RewriteFlow.editBarFooter(backend: .onDevice, fieldOnly: false) == "On-device")
-    #expect(RewriteFlow.editBarFooter(backend: .siwc, fieldOnly: true) == "Using ChatGPT plan · Field only")
+    #expect(RewriteFlow.editBarFooter(backend: .siwc, fieldOnly: true) == "Field only")
     #expect(RewriteFlow.editBarFooter(backend: .onDevice, fieldOnly: true) == "On-device · Field only")
     #expect(RewriteFlow.editBarFooter(backend: .onDevice, fieldOnly: true, onDeviceOnly: true) == "On-device (not captured)")
     // Before the first round of an on-device tier, the route can still fall back to ChatGPT.

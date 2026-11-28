@@ -37,12 +37,12 @@ final class SavedNoteDraft {
 struct SavedNoteEditor: View {
     @Bindable var draft: SavedNoteDraft
     let save: () -> Void
-    let cancel: () -> Void
+    var cancel: (() -> Void)? = nil
     @FocusState private var excerptFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Remember this").font(.headline)
+            if cancel != nil { Text("Remember this").font(.headline) }
             TextEditor(text: $draft.text)
                 .font(.body)
                 .frame(height: 112)
@@ -64,7 +64,7 @@ struct SavedNoteEditor: View {
                     .foregroundStyle(.orange)
             }
             HStack {
-                Button("Cancel", action: cancel)
+                if let cancel { Button("Cancel", action: cancel) }
                 Spacer()
                 if draft.saving { ProgressView().controlSize(.small) }
                 Button("Save to memory", action: save)

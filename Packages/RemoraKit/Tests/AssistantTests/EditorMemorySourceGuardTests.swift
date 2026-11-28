@@ -32,17 +32,17 @@ import Testing
         let view = try source("App/Remora/Rewrite/EditBarPanel.swift")
         let controls = try #require(view.range(of: "private var controls:"))
         let close = try #require(view.range(of: "private var closeButton:"))
-        #expect(view[controls.upperBound..<close.lowerBound].contains("if model.canUndo { undoButton }"))
+        #expect(view[controls.upperBound..<close.lowerBound].contains("if model.mode != .remember, model.canUndo { undoButton }"))
         #expect(!view.contains(#"Button("Manage usage")"#))
     }
 
-    @Test func promptOnlyScopeAppearsInTheHeader() throws {
+    @Test func restrictedDraftExplainsWhatCanBeSentWhileTheComposerIsVisible() throws {
         let view = try source("App/Remora/Rewrite/EditBarPanel.swift")
-        let header = try #require(view.range(of: "private var controls:"))
-        let close = try #require(view.range(of: "private var closeButton:"))
-        let scope = #"Text("Prompt only")"#
-        #expect(view[header.upperBound..<close.lowerBound].contains(scope))
-        #expect(!view[close.upperBound...].contains(scope))
+        let composer = try #require(view.range(of: "composer\n"))
+        let footer = try #require(view.range(of: "footer\n", range: composer.upperBound..<view.endIndex))
+        let scope = view[composer.upperBound..<footer.lowerBound]
+        #expect(scope.contains("if model.promptOnly"))
+        #expect(scope.contains(#"Text("Only what you submit here can be sent to ChatGPT.")"#))
     }
 
     @Test func writingPopoverOffersHandsFreeDictationBesideSubmit() throws {

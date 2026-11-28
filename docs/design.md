@@ -247,14 +247,15 @@ available. Fall back to the mouse pointer when Docs exposes no usable text geome
 composer when it fits. In a full-height editor, prefer the caret. If text bounds are unavailable,
 use the pointer in the field or the field centre. The popover starts at 480 points wide to give
 typing space beside the microphone and Return button. It follows wider fields up to 560 points
-and shrinks to fit smaller screens. All three modes use a Return arrow beside a short
+and shrinks to fit smaller screens. The three writing modes use a Return arrow beside a short
 prompt to leave room for typing. The button moves below a wrapped or multiline instruction.
 Its tooltip and accessibility label name the current action. When dictation is enabled, a microphone
 sits in the composer and becomes a stop button during hands-free recording. Typing and dictation share one editor.
-Draft, Rewrite, and Insert select what Return does. Switching modes preserves the visible text.
-The header shows Prompt only when Draft can send only the submitted prompt, keeping that scope
-visible while typing and reviewing dictation. Undo appears beside Close when an edit can be undone. Usage management is available in Settings
-and in the usage-limit notice.
+Draft, Rewrite, and Insert select what Return does. Switching modes preserves the writing prompt.
+When field text must stay on the Mac, Draft shows “Only what you submit here can be sent to ChatGPT.”
+beneath the input while typing or reviewing dictation. The ordinary ChatGPT route needs no footer label.
+Undo appears beside Close when an edit can be undone. Usage management is available in Settings and
+in the usage-limit notice.
 
 Ghostty can report an empty selection at offset zero while the terminal cursor is several rows
 down. Use reported cursor or selection bounds when available. Apply the same pointer or pane-centre
@@ -311,9 +312,10 @@ Pause, secure input, and context switches prevent an upload. Drafting and editin
 text. Apple's transcript is available if the request fails.
 [Dictation privacy](../PRIVACY.md#dictation)
 
-**Save selected excerpts as deliberate notes.** **Remember this** opens an editable preview before
-**Save to memory**. If an otherwise eligible source exposes no verifiable selection, the preview
-allows explicit paste. An app or domain exclusion can allow manual saves while continuing to
+**Save selected excerpts as deliberate notes.** **Remember** appears after Insert when the source allows manual
+saves. Choosing it opens an editable preview before **Save to memory**. The mode picker stays visible
+so you can return to your writing prompt. If an otherwise eligible source exposes no verifiable
+selection, the preview allows explicit paste. An app or domain exclusion can allow manual saves while continuing to
 block capture. All matching exclusions must permit the save, and pause, built-in refusals, and an
 unverifiable window still block the selection path. Settings supports deliberate pasting directly.
 A separate redacted index keeps notes out of capture retention, background jobs, and MCP. Chat
@@ -503,10 +505,10 @@ unsigned Debug build. [Verification guidance](../.claude/skills/remora-verify/SK
 
 | Area | Manual checks |
 | --- | --- |
-| Capture and insertion | Safari, Chrome, Arc if installed, Mail, Messages, Notes, Slack, VS Code/Cursor, Terminal, and web composers such as Gmail and LinkedIn. Submit a typed Draft prompt at a caret and over a selection. In an excluded app, verify that Draft shows Prompt only and can draft with Apple Intelligence unavailable. Exercise private windows, secure fields, pause, pasteboard restoration, undo, and the onboarding practice field. |
+| Capture and insertion | Safari, Chrome, Arc if installed, Mail, Messages, Notes, Slack, VS Code/Cursor, Terminal, and web composers such as Gmail and LinkedIn. Submit a typed Draft prompt at a caret and over a selection. In an excluded app, verify that Draft explains that only what you submit can be sent to ChatGPT and can draft with Apple Intelligence unavailable. Exercise private windows, secure fields, pause, pasteboard restoration, undo, and the onboarding practice field. |
 | Ghostty popover | Tap right Option with the prompt low in a tall terminal, then repeat in a split pane on a secondary display. Move the pointer inside and outside the focused pane. Check placement at the cursor when available, and the pointer or pane centre otherwise. Repeat with highlighted text. |
 | Google Docs popover | In Chrome, enable **Turn on screen magnifier support** in **Tools › Accessibility**. In a blank document, move the mouse away from the page and tap right Option. Repeat after moving the caret with the keyboard in a populated document or highlighting text. Verify placement follows the text. Disable the setting and verify pointer fallback when no text bounds are available. |
-| Dictation and notes | English and French, AZERTY Option typing, a Bluetooth microphone, hold and hands-free recording, Draft, Rewrite, Insert, cancel, and a mode switch followed immediately by Return. Verify that OpenAI transcription hides the EN/FR button and finalizes on release or Stop. Check exact insertion of leading spaces, punctuation and line breaks after review. The button returns when OpenAI transcription is off. In an excluded app, speak a prompt and verify that Return drafts the result. Check that Listening appears when the microphone is ready and a silent recording shows an inline notice. Verify a selected or pasted note, manual-only exclusions, and replay after deletion. |
+| Dictation and notes | English and French, AZERTY Option typing, a Bluetooth microphone, hold and hands-free recording, Draft, Rewrite, Insert, cancel, and a mode switch followed immediately by Return. Verify that OpenAI transcription hides the EN/FR button and finalizes on release or Stop. Check exact insertion of leading spaces, punctuation and line breaks after review. The button returns when OpenAI transcription is off. In an excluded app, speak a prompt and verify that Return drafts the result. Check that Listening appears when the microphone is ready and a silent recording shows an inline notice. Switch to Remember and back with a typed prompt, then review and explicitly save a selected or pasted note. Verify manual-only exclusions and replay after deletion. |
 | Chat dictation | In both chat presentations, add dictated words to a typed draft, stop, edit and send. Try Esc, losing focus, closing, a silent recording, a Bluetooth mic, and a denied microphone permission. |
 | Chat window | Scroll to an earlier reply, enter a draft, choose **Open in window**, and take a window screenshot. Check the reading position, draft, resizing, and a running reply. Close the window and check the protected bar with pinning on and off. |
 | Chat and indicators | Real notch and secondary displays, hide and show the menu bar, hover and pin, IME, trackpad scroll, min size with 150% text, quiet switches between captured and excluded windows, badge placement, light and dark appearance, and accessibility display options. Send from older history and check that the question is visible before the reply. Scroll up mid-reply, then choose **Latest** and check that the view follows the rest of the reply. Open chat from a notification and check the selected message. Drag from one paragraph into the next after opening on hover, then press ⌘C. Check the copy icon on a question and a streaming reply, and the info icon on a completed reply. Return must never approve a card. |

@@ -310,7 +310,7 @@ public enum FeatureGuide {
             - **Appearance:** chat bar position, open on hover, auto-hide, dim, text size, the per-window capture badge.
             - **Identity:** edit your profile.
             - **Memory:** background memory, language, retention, wiki and chronicles, time rules, saved notes.
-              Select text, tap right ⌥, choose **Remember this** and review it before saving. Ignored apps
+              Select text, tap right ⌥, choose **Remember** and review it before saving. Ignored apps
               and sites need **Manual saves only** in Privacy. You can also paste, search or delete
               notes in Memory. Optional chat access can send relevant excerpts to OpenAI.
             - **Notifications:** proactive messages on or off, macOS notification permission, a test notification.
@@ -333,7 +333,7 @@ public enum FeatureGuide {
             - **Right ⌥ tap:** open the writing popover in Rewrite for a selection, or Draft at the caret.
             - **Right ⌥ double-tap:** rewrite the selection, draft at the caret, or answer `/q`. Opens chat outside a text field.
             - **Right ⌥ hold:** dictate into the popover in Draft when dictation is on.
-            - **Right ⌥ tap in the popover:** switch between Draft, Rewrite, and Insert.
+            - **Right ⌥ tap in the popover:** cycle through the available modes, including Remember where manual saves are allowed.
             - **⇧⌘G:** fallback shortcut, off by default (it is also Find Previous in many apps).
             - **Esc:** cancel a rewrite or close the writing popover.
 

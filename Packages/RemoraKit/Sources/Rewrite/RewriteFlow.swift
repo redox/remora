@@ -264,16 +264,15 @@ public enum RewriteFlow {
     /// No window title or window text goes into the prompt (shown as "Field only" in the Edit bar).
     public static func isFieldOnly(_ r: RewriteRequest) -> Bool { r.windowTitle == nil && r.liveWindowText == nil }
 
-    /// The Edit bar's footer: the backend that answered the last round, or nil before a round when
-    /// the route is not settled yet (an on-device tier may fall back to ChatGPT); "Field only" when
-    /// window context was withheld. On-device-only rounds (a context Remora doesn't capture) say so.
-    public static func editBarFooter(backend: LLMBackend?, fieldOnly: Bool, onDeviceOnly: Bool = false) -> String {
+    /// The default ChatGPT route needs no label. Keep scope limits and alternate routes visible.
+    public static func editBarFooter(backend: LLMBackend?, fieldOnly: Bool, onDeviceOnly: Bool = false) -> String? {
         if onDeviceOnly { return "On-device (not captured)" }
-        let name = switch backend {
-        case .siwc: "Using ChatGPT plan"
-        case .onDevice: "On-device"
-        case .apiKey: "Using API key"
-        case nil: "On-device or ChatGPT"
+        let name: String
+        switch backend {
+        case .siwc: return fieldOnly ? "Field only" : nil
+        case .onDevice: name = "On-device"
+        case .apiKey: name = "Using API key"
+        case nil: name = "On-device or ChatGPT"
         }
         return fieldOnly ? name + " · Field only" : name
     }

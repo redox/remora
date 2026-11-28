@@ -87,14 +87,14 @@ import Testing
 
     @Test func writingPopoverOffersLanguageSwitchingOnlyWithMacTranscription() throws {
         let panel = try source("App/Remora/Rewrite/EditBarPanel.swift")
-        #expect(panel.contains("if actions?.showsDictationLanguage() == true, let locale = model.recordingLocale"))
+        #expect(panel.contains("if model.mode != .remember, actions?.showsDictationLanguage() == true, let locale = model.recordingLocale"))
         let controller = try source("App/Remora/Rewrite/RewriteController.swift")
         #expect(controller.contains("showsDictationLanguage: { [weak dictation] in dictation?.usesOpenAIForDictation == false }"))
     }
 
     @Test func draftComposesAndInsertPassesTheUntrimmedEditorText() throws {
         let panel = try source("App/Remora/Rewrite/EditBarPanel.swift")
-        #expect(panel.contains("actions?.submit(model.instruction, model.submission)"))
+        #expect(panel.contains("actions?.submit(model.instruction, submission)"))
         let controller = try source("App/Remora/Rewrite/RewriteController.swift")
         let compose = try #require(controller.range(of: "case .compose:"))
         let literal = try #require(controller.range(of: "case .insertText:", range: compose.upperBound..<controller.endIndex))
@@ -124,7 +124,7 @@ import Testing
         let panel = try source("App/Remora/Rewrite/EditBarPanel.swift")
         let editor = try source("App/Remora/Memory/SavedNoteEditor.swift")
         #expect(panel.contains("if let draft = model.noteDraft"))
-        #expect(panel.contains("guard model.noteDraft == nil, model.savedNoteID == nil, model.canSubmit"))
+        #expect(panel.contains("guard model.canSubmit, let submission = model.mode.submission"))
         #expect(editor.contains("Button(\"Save to memory\", action: save)"))
         #expect(!editor.contains(".keyboardShortcut(.defaultAction)"))
     }

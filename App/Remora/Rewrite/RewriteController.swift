@@ -172,7 +172,7 @@ final class RewriteController {
         case .rewrite: startRewrite()
         case .openPopover: openPopover(o == .holdReleased ? .edit : nil)
         case .switchMode:
-            if !bar.model.isWorking, bar.model.allowsEdit { bar.model.mode = bar.model.mode.adjacent() }
+            selectMode(bar.model.mode.adjacent(in: bar.model.modes))
         case .showHoldHint: showHoldHint()
         case .hideHoldHint: hideHoldHint()
         case .beginInstruction(let openBar): beginSpokenInstruction(openBar: openBar)
@@ -434,7 +434,9 @@ final class RewriteController {
             noteSource = nil
         }
         let allowsEdit = session != nil || docsSource != nil
-        guard allowsEdit || dictationEnabled || noteSource != nil else {
+        let modes = EditVoiceRoute.Mode.available(allowsEdit: allowsEdit, allowsInsert: dictationEnabled,
+                                                  canRemember: noteSource != nil)
+        guard let firstMode = modes.first else {
             return finish(mine, field == nil ? nil : .unreadable, at: field)
         }
 
@@ -448,7 +450,8 @@ final class RewriteController {
         let mode = initialMode ?? EditVoiceRoute.Mode.preferred(replacesSelection: replacesSelection)
         let placementField = field.flatMap { $0.handle.pid == pid ? $0 : nil }
         let placement = ScreenPlacement.placement(for: placementField, context: placementContext, googleDocsCaret: googleDocsCaret)
-        bar.open(placement: placement, pointer: pointer, mode: allowsEdit ? mode : .insert,
+        let openingMode = modes.contains(mode) ? mode : firstMode
+        bar.open(placement: placement, pointer: pointer, mode: openingMode,
                  replacesSelection: replacesSelection, allowsEdit: allowsEdit,
                  recordEnabled: dictationEnabled, triggerName: shortcuts.rewriteKeyEnabled ? shortcuts.trigger.title : nil,
                  actions: EditBarPanel.Actions(
@@ -457,25 +460,33 @@ final class RewriteController {
                     showsDictationLanguage: { [weak dictation] in dictation?.usesOpenAIForDictation == false },
                     switchLanguage: { [weak self] in self?.switchRecordingLanguage() },
                     undo: { [weak self] in self?.undoRound() ?? false },
-                    remember: { [weak self] in self?.previewNote() },
+                    selectMode: { [weak self] mode in self?.selectMode(mode) },
                     saveNote: { [weak self] in self?.saveNote() },
                     undoNote: { [weak self] in self?.undoSavedNote() },
                     close: { [weak self] in self?.closeEditBar() },
                     noticeAction: { [weak self] in self?.perform($0) }),
                  focus: focus) { model in
             model.canRemember = noteSource != nil
-            model.selectionOnly = !allowsEdit && !dictationEnabled
             if dictationEnabled { model.recordingLocale = dictation?.preferredLocale }
             if let fallback { model.fallbackActionTitle = fallback == .nowhere ? "Copy text" : "Insert text" }
             model.onDeviceOnly = access?.cloudAllowed == false
             model.backend = account.routing.tier(for: .editMode) == .onDevice ? nil : .siwc
             model.fieldOnly = access?.windowContextAllowed == false
         }
+        if openingMode == .remember { previewNote() }
         if voiceHold { startRecording(handsFree: false) }
         if !focus {
             // The panel cannot consume Esc while it is displayed without taking keyboard focus.
             hotKeys.register(Self.escape, id: Self.escapeID) { [weak self] in self?.closeEditBar() }
         }
+    }
+
+    private func selectMode(_ mode: EditVoiceRoute.Mode) {
+        let model = bar.model
+        guard !model.isWorking, mode != model.mode, model.modes.contains(mode) else { return }
+        model.mode = mode
+        model.noteError = nil
+        if mode == .remember, model.savedNoteID == nil { previewNote() }
     }
 
     private func previewNote() {
@@ -487,6 +498,9 @@ final class RewriteController {
             bar.model.noteError = "Select a shorter excerpt to save."
             return
         }
+        // Recheck the source before showing an unfinished note after a mode switch.
+        let previousDraft = bar.model.noteDraft
+        bar.model.noteDraft = nil
         bar.model.noteError = nil
         bar.model.isWorking = true
         edit?.round = Task { [weak self] in
@@ -494,10 +508,14 @@ final class RewriteController {
             let generation = try? DataGeneration.current(db)
             let allowed = await noteSourceIsCurrent(source)
             guard edit?.generation == ctx.generation else { return }
-            if allowed, let generation,
+            if allowed, let generation, previousDraft == nil || previousDraft?.generation == generation,
                (try? RememberedNotes(db).allowsSelection(from: source.context)) == true {
-                bar.model.noteDraft = SavedNoteDraft(text: selection, generation: generation)
+                bar.model.noteDraft = previousDraft ?? SavedNoteDraft(text: selection, generation: generation)
             } else {
+                edit?.noteSource = nil
+                bar.model.canRemember = false
+                guard let mode = bar.model.modes.first else { return closeEditBar() }
+                bar.model.mode = mode
                 bar.model.noteError = "This selection can no longer be saved."
             }
             edit?.round = nil
@@ -507,7 +525,8 @@ final class RewriteController {
 
     private func saveNote() {
         guard let ctx = edit, ctx.round == nil, let source = ctx.noteSource,
-              let draft = bar.model.noteDraft, !draft.saving else { return }
+              bar.model.mode == .remember, let draft = bar.model.noteDraft, !draft.saving else { return }
+        bar.model.isWorking = true
         draft.saving = true
         draft.error = nil
         let text = draft.text, annotation = draft.annotation, generation = draft.generation
@@ -528,6 +547,7 @@ final class RewriteController {
                 draft.showSaveError(error)
             }
             guard edit?.generation == ctx.generation else { return }
+            bar.model.isWorking = false
             draft.saving = false
             edit?.round = nil
         }
@@ -935,6 +955,8 @@ final class RewriteController {
         if edit?.wrote == true {
             edit?.noteSource = nil
             bar.model.canRemember = false
+            bar.model.noteDraft = nil
+            bar.model.savedNoteID = nil
         }
         bar.model.focusToken += 1  // the field was disabled while working: give it focus back
         if notice != nil { Sounds.play(.error, enabled: shortcuts.soundsEnabled) }
@@ -969,6 +991,7 @@ final class RewriteController {
 
     private func beginSpokenInstruction(openBar: Bool) {
         hideHoldHint()
+        guard openBar || bar.model.mode != .remember else { return }
         voiceHold = true
         holdOpenedBar = openBar
         if openBar {
@@ -1019,7 +1042,7 @@ final class RewriteController {
     }
 
     private func startRecording(handsFree: Bool) {
-        guard bar.model.noteDraft == nil, bar.model.savedNoteID == nil, !bar.model.selectionOnly,
+        guard bar.model.mode != .remember,
               let edit, edit.round == nil,
               dictation?.beginRecording(field: edit.field, locale: bar.model.recordingLocale) == true else { return }
         draftBeforeRecording = bar.model.instruction

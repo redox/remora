@@ -79,24 +79,32 @@ public enum EditVoiceRoute {
         case draft = "Draft"
         case edit = "Rewrite"
         case insert = "Insert"
+        case remember = "Remember"
 
-        public func adjacent(backward: Bool = false) -> Mode {
-            switch self {
-            case .draft: backward ? .insert : .edit
-            case .edit: backward ? .draft : .insert
-            case .insert: backward ? .edit : .draft
-            }
+        public static func available(allowsEdit: Bool, allowsInsert: Bool, canRemember: Bool) -> [Mode] {
+            var modes: [Mode] = []
+            if allowsEdit { modes += [.draft, .edit] }
+            if allowsEdit || allowsInsert { modes.append(.insert) }
+            if canRemember { modes.append(.remember) }
+            return modes
+        }
+
+        public func adjacent(in modes: [Mode], backward: Bool = false) -> Mode {
+            guard let index = modes.firstIndex(of: self) else { return self }
+            let step = backward ? modes.count - 1 : 1
+            return modes[(index + step) % modes.count]
         }
 
         public static func preferred(replacesSelection: Bool) -> Mode {
             replacesSelection ? .edit : .draft
         }
 
-        public var submission: Submission {
+        public var submission: Submission? {
             switch self {
             case .draft: .compose
             case .edit: .edit
             case .insert: .insertText
+            case .remember: nil
             }
         }
 
@@ -105,6 +113,7 @@ public enum EditVoiceRoute {
             case .draft: "Draft and insert"
             case .edit: replacesSelection ? "Rewrite selection" : "Apply rewrite"
             case .insert: replacesSelection ? "Replace selection" : "Insert at caret"
+            case .remember: "Save to memory"
             }
         }
     }

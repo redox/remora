@@ -64,8 +64,8 @@ Enabling meeting recording also requires macOS system audio recording permission
 ## Writing and chat
 
 - Tap **right ⌥** to open the writing popover in **Rewrite** for selected text or **Draft** at the
-  caret. Type a prompt in **Draft** and press Return to draft text at the caret. When the
-  header says **Prompt only**, the model receives only the text you submit in the popover.
+  caret. Type a prompt in **Draft** and press Return to draft text at the caret. In an excluded app,
+  Draft tells you that only what you submit in the popover can be sent to ChatGPT.
   Choose **Insert** to place your text exactly as written. Tap again to cycle through the modes.
 - Double-tap **right ⌥** with the popover closed to rewrite a selection. With nothing selected,
   Remora uses the text around the caret to continue the sentence or fill a gap.
@@ -95,7 +95,7 @@ the reviewed text. Audio is held in memory. Optional cleanup for Mac transcripts
 
 - Background capture reads frontmost window text and copied text, skipping password fields,
   private windows, password managers, banking sites and anything you exclude.
-- **Remember this** saves a selection you review in the writing popover. For ignored apps or sites,
+- **Remember** saves a selection you review in the writing popover. For ignored apps or sites,
   enable **Manual saves only** in Settings › Privacy. Search, paste or delete excerpts in
   Settings › Memory › Notes, with optional access in interactive chat.
 - Secrets such as card numbers and API keys are replaced with `[redacted]` before anything is saved.

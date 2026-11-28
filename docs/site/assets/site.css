@@ -502,8 +502,7 @@ kbd {
   white-space: nowrap;
 }
 
-.demo-composer .demo-selected, .demo-editor-note { font-size: .72rem; }
-.demo-editor-note { padding-inline: .25rem; color: var(--muted); }
+.demo-composer .demo-selected { font-size: .72rem; }
 
 .demo-caret {
   display: inline-block;

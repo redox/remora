@@ -21,7 +21,6 @@ final class EditBarPanel {
         var replacesSelection = false
         var allowsEdit = true
         var canRemember = false
-        var selectionOnly = false
         var noteDraft: SavedNoteDraft?
         var savedNoteID: UUID?
         var noteError: String?
@@ -48,37 +47,39 @@ final class EditBarPanel {
         var listening = false
 
         var canSubmit: Bool {
-            guard !isWorking, !listening, !finalizing else { return false }
+            guard mode.submission != nil, !isWorking, !listening, !finalizing else { return false }
             if mode == .insert { return !instruction.isEmpty }
             return !instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
 
-        var submission: EditVoiceRoute.Submission {
-            mode.submission
+        var modes: [EditVoiceRoute.Mode] {
+            EditVoiceRoute.Mode.available(allowsEdit: allowsEdit, allowsInsert: recordEnabled,
+                                          canRemember: canRemember && !listening && !finalizing)
         }
 
-        var modes: [EditVoiceRoute.Mode] { allowsEdit ? EditVoiceRoute.Mode.allCases : [.insert] }
-        var promptOnly: Bool { submission == .compose && onDeviceOnly }
+        var promptOnly: Bool { mode == .draft && onDeviceOnly }
 
         var actionTitle: String {
             fallbackActionTitle ?? mode.actionTitle(replacesSelection: replacesSelection)
         }
 
         var inputLabel: String {
-            switch submission {
+            switch mode {
             case .edit: "Rewrite instruction"
-            case .compose: draftIsSpoken ? "Dictated prompt" : "Drafting prompt"
-            case .insertText: "Text to insert"
+            case .draft: draftIsSpoken ? "Dictated prompt" : "Drafting prompt"
+            case .insert: "Text to insert"
+            case .remember: "Text to remember"
             }
         }
 
         var placeholder: String {
             if listening { return microphoneReady ? "Listening…" : "Opening microphone…" }
             if finalizing { return "Finishing transcript…" }
-            switch submission {
+            switch mode {
             case .edit: return "What should change?"
-            case .compose: return "What should I write?"
-            case .insertText: return "Text to insert"
+            case .draft: return "What should I write?"
+            case .insert: return "Text to insert"
+            case .remember: return "Text to remember"
             }
         }
     }
@@ -90,7 +91,7 @@ final class EditBarPanel {
         var switchLanguage: @MainActor () -> Void
         /// Returns false when there is nothing to undo (⌘Z then goes to the text field).
         var undo: @MainActor () -> Bool
-        var remember: @MainActor () -> Void
+        var selectMode: @MainActor (EditVoiceRoute.Mode) -> Void
         var saveNote: @MainActor () -> Void
         var undoNote: @MainActor () -> Void
         var close: @MainActor () -> Void
@@ -175,7 +176,7 @@ final class EditBarPanel {
         panel.becomesKeyOnlyIfNeeded = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .transient]
         panel.onReturn = { [weak self] in self?.submit() }
-        panel.editsWritingDraft = { [weak model] in model?.noteDraft == nil && model?.savedNoteID == nil }
+        panel.editsWritingDraft = { [weak model] in model?.mode != .remember }
     }
 
     var isOpen: Bool { actions != nil }
@@ -192,7 +193,6 @@ final class EditBarPanel {
         model.replacesSelection = replacesSelection
         model.allowsEdit = allowsEdit
         model.canRemember = false
-        model.selectionOnly = false
         model.noteDraft = nil
         model.savedNoteID = nil
         model.noteError = nil
@@ -224,7 +224,7 @@ final class EditBarPanel {
         host.rootView = editor
         panel.onEscape = { actions.close() }
         panel.onUndo = { [weak model] in
-            guard model?.noteDraft == nil, model?.savedNoteID == nil else { return false }
+            guard model?.mode != .remember else { return false }
             return actions.undo()
         }
         if focus {
@@ -260,8 +260,8 @@ final class EditBarPanel {
     func setListening(_ on: Bool) { model.listening = on }
 
     private func submit() {
-        guard model.noteDraft == nil, model.savedNoteID == nil, model.canSubmit else { return }
-        actions?.submit(model.instruction, model.submission)
+        guard model.canSubmit, let submission = model.mode.submission else { return }
+        actions?.submit(model.instruction, submission)
     }
 
     func close() {
@@ -333,30 +333,30 @@ struct EditBarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 7) {
-                if let draft = model.noteDraft {
-                    SavedNoteEditor(draft: draft, save: { actions?.saveNote() }, cancel: {
-                        model.noteDraft = nil
-                        model.focusToken += 1
-                    })
-                } else if model.savedNoteID != nil {
-                    HStack {
-                        Label("Saved to memory", systemImage: "checkmark.circle")
-                        Spacer()
-                        Button("Undo") { actions?.undoNote() }.disabled(model.isWorking)
-                        Button("Done") { actions?.close() }
-                    }
-                } else if model.selectionOnly {
-                    HStack {
-                        rememberButton
-                        Spacer()
-                        closeButton
+                controls
+                if model.mode == .remember {
+                    if let draft = model.noteDraft {
+                        SavedNoteEditor(draft: draft, save: { actions?.saveNote() })
+                    } else if model.savedNoteID != nil {
+                        HStack {
+                            Label("Saved to memory", systemImage: "checkmark.circle")
+                            Spacer()
+                            Button("Undo") { actions?.undoNote() }.disabled(model.isWorking)
+                            Button("Done") { actions?.close() }
+                        }
+                    } else if model.isWorking {
+                        ProgressView("Preparing note…").controlSize(.small)
                     }
                 } else {
-                    controls
                     composer
+                    if model.promptOnly {
+                        Text("Only what you submit here can be sent to ChatGPT.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     footer
                 }
-                if let error = model.noteError, model.noteDraft == nil {
+                if let error = model.noteError {
                     Text(error).font(.caption).foregroundStyle(.orange)
                 }
             }
@@ -366,8 +366,7 @@ struct EditBarView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeightChange($0) }
         }
         .modifier(OverlaySurface(cornerRadius: 15))
-        .onAppear { focused = true }
-        .onChange(of: model.focusToken) { _, _ in focused = true }
+        .onChange(of: model.focusToken) { _, _ in focused = model.mode != .remember }
     }
 
     private var controls: some View {
@@ -376,15 +375,16 @@ struct EditBarView: View {
                 ForEach(model.modes, id: \.self) { mode in modeButton(mode.rawValue, mode: mode) }
             }
             .accessibilityRepresentation {
-                Picker("Writing mode", selection: $model.mode) {
+                Picker("Writing mode", selection: Binding(
+                    get: { model.mode }, set: { actions?.selectMode($0) })) {
                     ForEach(model.modes, id: \.self) { mode in Text(mode.rawValue).tag(mode) }
                 }
                 .pickerStyle(.segmented)
             }
-            .disabled(model.isWorking || !model.allowsEdit)
+            .disabled(model.isWorking || model.modes.count < 2)
             .help(model.triggerName.map { "Tap \($0) to switch modes" } ?? "Switch modes")
 
-            if actions?.showsDictationLanguage() == true, let locale = model.recordingLocale {
+            if model.mode != .remember, actions?.showsDictationLanguage() == true, let locale = model.recordingLocale {
                 Button {
                     actions?.switchLanguage()
                 } label: {
@@ -396,13 +396,7 @@ struct EditBarView: View {
                 .accessibilityLabel("Dictation language: \(locale.name). Switch language.")
             }
             Spacer(minLength: 0)
-            if model.promptOnly {
-                Text("Prompt only")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .help("Only the text you enter here can go to ChatGPT.")
-            }
-            if model.canUndo { undoButton }
+            if model.mode != .remember, model.canUndo { undoButton }
             closeButton
         }
         .font(.callout)
@@ -418,15 +412,9 @@ struct EditBarView: View {
         .help("Close editor (Esc)")
     }
 
-    private var rememberButton: some View {
-        Button("Remember this") { actions?.remember() }
-            .buttonStyle(.link)
-            .disabled(model.isWorking || model.listening || model.finalizing)
-    }
-
     private func modeButton(_ title: String, mode: EditVoiceRoute.Mode) -> some View {
         Button {
-            model.mode = mode
+            actions?.selectMode(mode)
         } label: {
             Text(title).padding(.horizontal, 8).frame(minHeight: 26)
         }
@@ -434,9 +422,9 @@ struct EditBarView: View {
         .focused($focusedMode, equals: mode)
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
             let leading = layoutDirection == .leftToRight ? KeyEquivalent.leftArrow : .rightArrow
-            let next = mode.adjacent(backward: press.key == leading)
-            guard model.allowsEdit, !model.isWorking, next != mode else { return .ignored }
-            model.mode = next
+            let next = mode.adjacent(in: model.modes, backward: press.key == leading)
+            guard !model.isWorking, next != mode else { return .ignored }
+            actions?.selectMode(next)
             focusedMode = next
             return .handled
         }
@@ -451,6 +439,7 @@ struct EditBarView: View {
                 .lineLimit(1...6)
                 .accessibilityLabel(model.inputLabel)
                 .focused($focused)
+                .onAppear { focused = true }
                 .disabled(model.isWorking || model.listening || model.finalizing)
                 .padding(.leading, 25)
                 .overlay(alignment: .topLeading) {
@@ -489,7 +478,7 @@ struct EditBarView: View {
             if model.isWorking {
                 ProgressView().controlSize(.small)
                     .frame(width: 32, height: 32)
-                    .accessibilityLabel(model.submission == .insertText ? "Preparing text" : "Writing")
+                    .accessibilityLabel(model.mode == .insert ? "Preparing text" : "Writing")
             } else {
                 Button(action: onSubmit) {
                     Label(model.actionTitle, systemImage: "return")
@@ -510,15 +499,7 @@ struct EditBarView: View {
                 WritingNoticeView(notice: notice) { actions?.noticeAction($0) }
                     .textSelection(.enabled)
             }
-            if model.canRemember {
-                HStack {
-                    footerStatus
-                    Spacer()
-                    rememberButton
-                }
-            } else {
-                footerStatus
-            }
+            footerStatus
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -530,9 +511,10 @@ struct EditBarView: View {
                 Text("Finishing transcript…")
             } else if model.listening {
                 Text("Transcribing on this Mac")
-            } else if model.submission != .insertText, !model.promptOnly {
-                Text(RewriteFlow.editBarFooter(backend: model.backend, fieldOnly: model.fieldOnly,
-                                               onDeviceOnly: model.onDeviceOnly))
+            } else if model.mode != .insert, !model.promptOnly,
+                      let status = RewriteFlow.editBarFooter(backend: model.backend, fieldOnly: model.fieldOnly,
+                                                             onDeviceOnly: model.onDeviceOnly) {
+                Text(status)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
