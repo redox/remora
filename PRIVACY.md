@@ -78,7 +78,7 @@ Everything is stored on your Mac, in `~/Library/Application Support/Remora/remor
   Imported meetings stay local by default. The separate **Use saved notes in chat** option
   allows relevant excerpts from saved notes in interactive chat. It is off by default.
 - **Audio transcription at `api.openai.com/v1/audio/transcriptions`** uses the OpenAI API project
-  key you save in Dictation settings. With **Transcribe on stop** enabled, eligible writing audio is sent when recording
+  key you save in Dictation settings. With a saved key, eligible writing audio is sent when recording
   finishes, before you review the transcript. When automatic meeting recording is enabled, eligible meeting audio is sent in
   segments during the call. Your API project handles usage and billing.
 - **Update checks and downloads from GitHub (`github.com` and its release-asset hosts)**, which
@@ -127,9 +127,9 @@ Choosing Send submits the reviewed text as a regular chat message.
 **Draft and insert** and **Rewrite** can send the reviewed transcript as text using the writing
 privacy rules above. Those actions keep the audio on your Mac.
 
-With a project key and **Transcribe on stop** enabled in **Settings › Dictation**, Remora can send
+With a project key saved in **Settings › Dictation**, Remora can send
 the completed recording to `api.openai.com/v1/audio/transcriptions` with `gpt-transcribe` when you
-release the key or click Stop. Older saved keys require enabling this preference. The request uses that API project, and
+release the key or click Stop. This applies to previously saved keys too. The request uses that API project, and
 OpenAI detects the language from the audio.
 Cloud transcription requires a verifiable, allowed window throughout the dictation. Dictation
 audio stays local while capture is paused or if privacy checks fail. Dismissing the draft discards

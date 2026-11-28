@@ -287,7 +287,7 @@ writing for style learning. [Insertion guidance](../.claude/skills/remora-access
 Apple's SpeechAnalyzer and SpeechTranscriber show live words using one locale per session.
 English and French are selectable, with the last-used locale per app as a convenience. Running
 one locale keeps latency and resource use down at the cost of an explicit switch for bilingual
-speech. The command bar offers the language switch when OpenAI transcription is off and shows
+speech. The command bar offers the language switch when there is no saved transcription key and shows
 Listening once microphone audio starts arriving. This gives Bluetooth inputs time to connect before
 the user starts speaking.
 Recording errors appear in the command bar so the user can retry in place. Release or Stop leaves
@@ -301,9 +301,9 @@ dictation language. Stop appends the transcript to the current draft for review.
 the chat, sleep, or lock discards the unfinished recording. The chat mic uses no external
 field and has no cloud audio or cleanup step.
 
-**Make cloud transcription a separate opt-in.** Save and enable turns on Transcribe on stop for
-a new key. Previously saved keys require enabling this preference in Dictation settings because
-they authorized sending only at submission. When enabled, an eligible writing recording goes
+**Use the saved transcription key to choose the provider.** A saved key, including one supplied
+before this change, enables automatic language detection. Removing it restores Mac transcription.
+With a key, an eligible writing recording goes
 to `gpt-transcribe` on release or Stop, before the user reviews or submits the text. This
 uses the project's transcription endpoint and billing because the ChatGPT sign-in route is
 for text inference. OpenAI detects the language from the bounded audio. The Mac's locale still controls the
@@ -508,7 +508,7 @@ unsigned Debug build. [Verification guidance](../.claude/skills/remora-verify/SK
 | Capture and insertion | Safari, Chrome, Arc if installed, Mail, Messages, Notes, Slack, VS Code/Cursor, Terminal, and web composers such as Gmail and LinkedIn. Submit a typed Draft prompt at a caret and over a selection. In an excluded app, verify that Draft explains that only what you submit can be sent to ChatGPT and can draft with Apple Intelligence unavailable. Exercise private windows, secure fields, pause, pasteboard restoration, undo, and the onboarding practice field. |
 | Ghostty popover | Tap right Option with the prompt low in a tall terminal, then repeat in a split pane on a secondary display. Move the pointer inside and outside the focused pane. Check placement at the cursor when available, and the pointer or pane centre otherwise. Repeat with highlighted text. |
 | Google Docs popover | In Chrome, enable **Turn on screen magnifier support** in **Tools › Accessibility**. In a blank document, move the mouse away from the page and tap right Option. Repeat after moving the caret with the keyboard in a populated document or highlighting text. Verify placement follows the text. Disable the setting and verify pointer fallback when no text bounds are available. |
-| Dictation and notes | English and French, AZERTY Option typing, a Bluetooth microphone, hold and hands-free recording, Draft, Rewrite, Insert, cancel, and a mode switch followed immediately by Return. Verify that OpenAI transcription hides the EN/FR button and finalizes on release or Stop. Check exact insertion of leading spaces, punctuation and line breaks after review. The button returns when OpenAI transcription is off. In an excluded app, speak a prompt and verify that Return drafts the result. Check that Listening appears when the microphone is ready and a silent recording shows an inline notice. Switch to Remember and back with a typed prompt, then review and explicitly save a selected or pasted note. Verify manual-only exclusions and replay after deletion. |
+| Dictation and notes | English and French, AZERTY Option typing, a Bluetooth microphone, hold and hands-free recording, Draft, Rewrite, Insert, cancel, and a mode switch followed immediately by Return. Verify that OpenAI transcription hides the EN/FR button and finalizes on release or Stop. Check exact insertion of leading spaces, punctuation and line breaks after review. The button returns when there is no saved transcription key. In an excluded app, speak a prompt and verify that Return drafts the result. Check that Listening appears when the microphone is ready and a silent recording shows an inline notice. Switch to Remember and back with a typed prompt, then review and explicitly save a selected or pasted note. Verify manual-only exclusions and replay after deletion. |
 | Chat dictation | In both chat presentations, add dictated words to a typed draft, stop, edit and send. Try Esc, losing focus, closing, a silent recording, a Bluetooth mic, and a denied microphone permission. |
 | Chat window | Scroll to an earlier reply, enter a draft, choose **Open in window**, and take a window screenshot. Check the reading position, draft, resizing, and a running reply. Close the window and check the protected bar with pinning on and off. |
 | Chat and indicators | Real notch and secondary displays, hide and show the menu bar, hover and pin, IME, trackpad scroll, min size with 150% text, quiet switches between captured and excluded windows, badge placement, light and dark appearance, and accessibility display options. Send from older history and check that the question is visible before the reply. Scroll up mid-reply, then choose **Latest** and check that the view follows the rest of the reply. Open chat from a notification and check the selected message. Drag from one paragraph into the next after opening on hover, then press ⌘C. Check the copy icon on a question and a streaming reply, and the info icon on a completed reply. Return must never approve a card. |

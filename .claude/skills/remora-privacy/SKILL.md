@@ -23,9 +23,9 @@ the code that enforces them.
   transcription. Chrome’s process audio can include other tabs. Audio stays local without a key.
   No analytics, crash reporting, remote config, fonts, CDNs or "phone home".
   [Meeting sources design](../../../docs/design.md#mcp-and-meeting-sources)
-- Speech-to-text defaults to Apple's local recognizer. A saved project key and **Transcribe on stop** in Dictation settings
-  enable `POST /v1/audio/transcriptions` at `api.openai.com` when an eligible writing recording ends.
-  Existing keys from the former submit-time flow require opt-in to this timing. Send only the audio for automatic language detection. Require an observed,
+- Speech-to-text defaults to Apple's local recognizer. A saved project key in Dictation settings
+  enables `POST /v1/audio/transcriptions` at `api.openai.com` when an eligible writing recording ends.
+  Previously saved keys also use this timing. Send only the audio for automatic language detection. Require an observed,
   verifiable context and freshly loaded exclusions before upload. Capture pause keeps audio local.
   Draft and insert and Edit use the reviewed transcript as text.
   Embeddings and the on-device tier use Apple frameworks.

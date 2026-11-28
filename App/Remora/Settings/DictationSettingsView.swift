@@ -86,10 +86,7 @@ struct DictationSettingsView: View {
                         }
                     }
                 }
-                if dictation.hasTranscriptionKey {
-                    Toggle("Transcribe on stop", isOn: binding(\.transcribeOnStop))
-                }
-                Text("Save and enable sends eligible writing audio to OpenAI when you stop dictating. Review the final transcript before pressing Return. The live preview and fallback use this Mac.")
+                Text("With a saved key, Remora sends eligible writing audio to OpenAI when you stop dictating. Review the final transcript before pressing Return. The live preview and fallback use this Mac.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Text("If automatic meeting recording is on, Remora also sends eligible meeting app audio and your unmuted microphone to OpenAI for language detection and transcription. Both features use your API project. The key is stored in Keychain.")
                     .font(.footnote).foregroundStyle(.secondary)

@@ -157,8 +157,8 @@ public enum FeatureGuide {
 
             For Mac speech recognition, pick English or French in the menu bar or let Remora use \
             the last language in that app or your default. The popover also offers a language button \
-            when OpenAI transcription is off. With a saved key, OpenAI detects the language in eligible \
-            recordings when you stop dictating with Transcribe on stop enabled. Mac transcripts can be cleaned \
+            when there is no saved transcription key. With a saved key, OpenAI detects the language in eligible \
+            recordings when you stop dictating. Mac transcripts can be cleaned \
             on-device before review. Drafting and editing use the reviewed text.
             """),
         GuideSection(id: "chat-bar", title: "Chat bar", body: """

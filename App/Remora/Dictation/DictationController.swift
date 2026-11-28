@@ -20,8 +20,6 @@ final class DictationController {
     private(set) var hasTranscriptionKey = false
     private(set) var isRunning = false
 
-    var usesOpenAIForDictation: Bool { hasTranscriptionKey && settings.transcribeOnStop }
-
     var isActive: Bool { run != nil }
     var isRecording: Bool { run != nil }
     var isDictatingChat: Bool { run?.appendToChat != nil }
@@ -124,7 +122,6 @@ final class DictationController {
 
     func update(_ s: DictationSettings) {
         guard s != settings else { return }
-        if !s.transcribeOnStop { invalidateCloudTranscription() }
         settings = s
         do { try store.setValue(s, forKey: DictationSettings.settingsKey) } catch {
             Self.log.error("dictation settings not saved")
@@ -135,11 +132,6 @@ final class DictationController {
     func saveTranscriptionKey(_ key: String) -> String? {
         do { try TranscriptionKeychain.save(key) } catch { return "Could not save the key to Keychain." }
         invalidateCloudTranscription()
-        if !hasTranscriptionKey {
-            var updated = settings
-            updated.transcribeOnStop = true
-            update(updated)
-        }
         hasTranscriptionKey = true
         onTranscriptionKeyChanged?()
         return nil
@@ -309,7 +301,7 @@ final class DictationController {
         r.events = Task { [weak self] in
             for await event in session.events { self?.apply(event, r) }
         }
-        if r.field != nil, usesOpenAIForDictation {
+        if r.field != nil, hasTranscriptionKey {
             // Let the microphone start while Accessibility verifies the original context. An
             // early release or an observed switch during the check keeps the result local.
             Task { [weak self] in
@@ -403,7 +395,7 @@ final class DictationController {
     }
 
     private func transcribeWithOpenAI(_ wav: Data?, _ r: Run) async -> String? {
-        guard usesOpenAIForDictation, let wav, let start = r.cloudContext, let key = try? TranscriptionKeychain.load(),
+        guard hasTranscriptionKey, let wav, let start = r.cloudContext, let key = try? TranscriptionKeychain.load(),
               await transcriptionContext(r) == start, r.cloudContext == start else { return nil }
         phase = .transcribing
         let client = openAITranscription
@@ -421,13 +413,13 @@ final class DictationController {
     }
 
     private func transcriptionContext(_ r: Run) async -> ContextIdentity? {
-        guard isCurrent(r), usesOpenAIForDictation, !r.cloudInvalidated, observesContextSwitches(), !isPaused(),
+        guard isCurrent(r), hasTranscriptionKey, !r.cloudInvalidated, observesContextSwitches(), !isPaused(),
               let sample = await windows.readContext(), sample.identity.pid == r.frontmostPID,
               SnapshotPolicy.current(db).shouldCapture(sample.context), let handle = r.field?.handle else { return nil }
         let focused = await Task.detached(priority: .userInitiated) { handle.isFocusedInApp() }.value
         guard focused else { return nil }
         permissions.refreshMicrophone()
-        guard isCurrent(r), usesOpenAIForDictation, !r.cloudInvalidated, observesContextSwitches(), permissions.microphone == .granted,
+        guard isCurrent(r), hasTranscriptionKey, !r.cloudInvalidated, observesContextSwitches(), permissions.microphone == .granted,
               Self.frontmost().pid == r.frontmostPID, !isPaused() else { return nil }
         return OpenAITranscription.eligibleContext(
             sample.context, identity: sample.identity, fieldPID: handle.pid,

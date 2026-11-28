@@ -89,7 +89,7 @@ import Testing
         let panel = try source("App/Remora/Rewrite/EditBarPanel.swift")
         #expect(panel.contains("if model.mode != .remember, actions?.showsDictationLanguage() == true, let locale = model.recordingLocale"))
         let controller = try source("App/Remora/Rewrite/RewriteController.swift")
-        #expect(controller.contains("showsDictationLanguage: { [weak dictation] in dictation?.usesOpenAIForDictation == false }"))
+        #expect(controller.contains("showsDictationLanguage: { [weak dictation] in dictation?.hasTranscriptionKey == false }"))
     }
 
     @Test func draftComposesAndInsertPassesTheUntrimmedEditorText() throws {
