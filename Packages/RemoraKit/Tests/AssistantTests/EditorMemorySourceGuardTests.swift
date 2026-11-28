@@ -22,6 +22,11 @@ import Testing
         #expect(controller.contains("bar.model.canUndo = edit?.session?.canUndo ?? false"))
     }
 
+    @Test func writingPopoverOmitsTheLocalTranscriptionLabel() throws {
+        let view = try source("App/Remora/Rewrite/EditBarPanel.swift")
+        #expect(!view.contains("Transcribing on this Mac"))
+    }
+
     @Test func dictationLeavesSubmissionToTheSelectedWritingMode() throws {
         let view = try source("App/Remora/Rewrite/EditBarPanel.swift")
         #expect(!view.contains("offersTranscriptInsertion"))

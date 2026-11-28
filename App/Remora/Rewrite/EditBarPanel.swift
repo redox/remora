@@ -511,9 +511,7 @@ struct EditBarView: View {
         if model.notice == nil {
             if model.finalizing {
                 Text("Finishing transcript…")
-            } else if model.listening {
-                Text("Transcribing on this Mac")
-            } else if model.mode != .insert, !model.promptOnly,
+            } else if !model.listening, model.mode != .insert, !model.promptOnly,
                       let status = RewriteFlow.editBarFooter(backend: model.backend, fieldOnly: model.fieldOnly,
                                                              onDeviceOnly: model.onDeviceOnly) {
                 Text(status)
