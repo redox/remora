@@ -26,7 +26,8 @@ where it keeps it, and what leaves your Mac.
   them in Settings › Privacy.
 
 Choose **Manual saves only** on an ignored app or site in Settings › Privacy to review and
-explicitly save a selection from that source with **Remember**.
+explicitly save a selection from that source with **Remember**. When a selection is unavailable,
+Remember opens a blank note for text you type or paste.
 
 Card numbers, API keys, passwords and other secrets that do appear in captured text are replaced
 with `[redacted]` before anything is saved. Remora takes no screenshots, does not record the

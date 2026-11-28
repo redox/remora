@@ -129,6 +129,21 @@ import Testing
         #expect(!editor.contains(".keyboardShortcut(.defaultAction)"))
     }
 
+    @Test func blankNotesSaveIndependentlyAndPrefilledNotesKeepTheirSource() throws {
+        let controller = try source("App/Remora/Rewrite/RewriteController.swift")
+        let preview = try #require(controller.range(of: "private func previewNote()"))
+        let save = try #require(controller.range(of: "private func saveNote()"))
+        let end = try #require(controller.range(of: "private func noteSourceIsCurrent("))
+        let preparing = controller[preview.upperBound..<save.lowerBound]
+        #expect(preparing.contains("let blank = SavedNoteDraft(generation: generation)"))
+        #expect(preparing.contains("bar.model.noteDraft = blank"))
+        #expect(preparing.contains("SavedNoteDraft(text: excerpt, generation: generation, source: source)"))
+        let saving = controller[save.upperBound..<end.lowerBound]
+        #expect(saving.contains("let source = draft.source"))
+        #expect(saving.contains("if let source, !(await noteSourceIsCurrent(source))"))
+        #expect(saving.contains("notes.save(text, annotation: annotation, from: source?.context"))
+    }
+
     @Test func chatPanelExplicitlyReceivesMouseEventsAcrossItsTransparentSurface() throws {
         let panel = try source("App/Remora/Chat/ChatPanel.swift")
         #expect(panel.contains("ignoresMouseEvents = false"))

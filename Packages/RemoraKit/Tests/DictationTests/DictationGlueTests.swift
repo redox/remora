@@ -191,14 +191,13 @@ func dictationCleanupRoute(_ context: WindowContext?, contextPID: pid_t?, fieldP
 
 @Test func modeNavigationUsesOnlyActionsAvailableForTheSource() {
     typealias Mode = EditVoiceRoute.Mode
-    let writing = Mode.available(allowsEdit: true, allowsInsert: false, canRemember: false)
-    #expect(writing == [.draft, .edit, .insert])
-    #expect(Mode.insert.adjacent(in: writing) == .draft)
-    #expect(Mode.available(allowsEdit: true, allowsInsert: false, canRemember: true) == Mode.allCases)
-    let fallback = Mode.available(allowsEdit: false, allowsInsert: true, canRemember: true)
+    let writing = Mode.available(allowsEdit: true, allowsInsert: false)
+    #expect(writing == Mode.allCases)
+    #expect(Mode.insert.adjacent(in: writing) == .remember)
+    let fallback = Mode.available(allowsEdit: false, allowsInsert: true)
     #expect(fallback == [.insert, .remember])
     #expect(Mode.remember.adjacent(in: fallback) == .insert)
-    let notes = Mode.available(allowsEdit: false, allowsInsert: false, canRemember: true)
+    let notes = Mode.available(allowsEdit: false, allowsInsert: false)
     #expect(notes == [.remember])
     #expect(Mode.remember.adjacent(in: notes) == .remember)
 }

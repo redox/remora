@@ -434,12 +434,6 @@ final class RewriteController {
             noteSource = nil
         }
         let allowsEdit = session != nil || docsSource != nil
-        let modes = EditVoiceRoute.Mode.available(allowsEdit: allowsEdit, allowsInsert: dictationEnabled,
-                                                  canRemember: noteSource != nil)
-        guard let firstMode = modes.first else {
-            return finish(mine, field == nil ? nil : .unreadable, at: field)
-        }
-
         work = nil
         cancellable = false
         hotKeys.unregister(id: Self.escapeID)
@@ -450,7 +444,7 @@ final class RewriteController {
         let mode = initialMode ?? EditVoiceRoute.Mode.preferred(replacesSelection: replacesSelection)
         let placementField = field.flatMap { $0.handle.pid == pid ? $0 : nil }
         let placement = ScreenPlacement.placement(for: placementField, context: placementContext, googleDocsCaret: googleDocsCaret)
-        let openingMode = modes.contains(mode) ? mode : firstMode
+        let openingMode: EditVoiceRoute.Mode = allowsEdit ? mode : (dictationEnabled ? .insert : .remember)
         bar.open(placement: placement, pointer: pointer, mode: openingMode,
                  replacesSelection: replacesSelection, allowsEdit: allowsEdit,
                  recordEnabled: dictationEnabled, triggerName: shortcuts.rewriteKeyEnabled ? shortcuts.trigger.title : nil,
@@ -466,7 +460,6 @@ final class RewriteController {
                     close: { [weak self] in self?.closeEditBar() },
                     noticeAction: { [weak self] in self?.perform($0) }),
                  focus: focus) { model in
-            model.canRemember = noteSource != nil
             if dictationEnabled { model.recordingLocale = dictation?.preferredLocale }
             if let fallback { model.fallbackActionTitle = fallback == .nowhere ? "Copy text" : "Insert text" }
             model.onDeviceOnly = access?.cloudAllowed == false
@@ -490,33 +483,34 @@ final class RewriteController {
     }
 
     private func previewNote() {
-        guard let ctx = edit, ctx.round == nil, let source = ctx.noteSource,
-              !bar.model.listening, !bar.model.finalizing
-        else { return }
-        let selection = ctx.field?.verifiedExcerpt(in: source) ?? ""
-        guard selection.utf8.count <= RememberedNotes.maximumTextBytes else {
-            bar.model.noteError = "Select a shorter excerpt to save."
+        guard let ctx = edit, ctx.round == nil else { return }
+        let previous = bar.model.noteDraft
+        guard let generation = try? DataGeneration.current(db) else {
+            bar.model.noteDraft = nil
+            bar.model.noteError = "Could not prepare a note."
             return
         }
-        // Recheck the source before showing an unfinished note after a mode switch.
-        let previousDraft = bar.model.noteDraft
+        if let previous, previous.generation == generation, previous.source == nil { return }
+        let blank = SavedNoteDraft(generation: generation)
+        guard let source = ctx.noteSource, let excerpt = ctx.field?.verifiedExcerpt(in: source),
+              !excerpt.isEmpty, excerpt.utf8.count <= RememberedNotes.maximumTextBytes,
+              previous == nil || previous?.generation == generation else {
+            bar.model.noteDraft = blank
+            return
+        }
+
+        // Recheck the window and its exclusions before showing any selection-derived draft.
         bar.model.noteDraft = nil
-        bar.model.noteError = nil
         bar.model.isWorking = true
         edit?.round = Task { [weak self] in
             guard let self else { return }
-            let generation = try? DataGeneration.current(db)
-            let allowed = await noteSourceIsCurrent(source)
+            let current = await noteSourceIsCurrent(source)
             guard edit?.generation == ctx.generation else { return }
-            if allowed, let generation, previousDraft == nil || previousDraft?.generation == generation,
-               (try? RememberedNotes(db).allowsSelection(from: source.context)) == true {
-                bar.model.noteDraft = previousDraft ?? SavedNoteDraft(text: selection, generation: generation)
+            if current, (try? RememberedNotes(db).allowsSelection(from: source.context)) == true {
+                bar.model.noteDraft = previous ?? SavedNoteDraft(text: excerpt, generation: generation, source: source)
             } else {
                 edit?.noteSource = nil
-                bar.model.canRemember = false
-                guard let mode = bar.model.modes.first else { return closeEditBar() }
-                bar.model.mode = mode
-                bar.model.noteError = "This selection can no longer be saved."
+                bar.model.noteDraft = blank
             }
             edit?.round = nil
             bar.model.isWorking = false
@@ -524,25 +518,33 @@ final class RewriteController {
     }
 
     private func saveNote() {
-        guard let ctx = edit, ctx.round == nil, let source = ctx.noteSource,
+        guard let ctx = edit, ctx.round == nil,
               bar.model.mode == .remember, let draft = bar.model.noteDraft, !draft.saving else { return }
         bar.model.isWorking = true
         draft.saving = true
         draft.error = nil
         let text = draft.text, annotation = draft.annotation, generation = draft.generation
+        let source = draft.source
         let notes = RememberedNotes(db)
         edit?.round = Task { [weak self] in
             guard let self else { return }
             do {
-                guard await noteSourceIsCurrent(source), edit?.generation == ctx.generation else {
+                if let source, !(await noteSourceIsCurrent(source)) {
                     throw RememberedNotes.Refusal.sourceUnavailable
                 }
+                guard edit?.generation == ctx.generation, !Task.isCancelled else { return }
                 let note = try await Task.detached {
-                    try notes.save(text, annotation: annotation, from: source.context, generation: generation)
+                    try notes.save(text, annotation: annotation, from: source?.context, generation: generation)
                 }.value
                 guard edit?.generation == ctx.generation else { return }
                 bar.model.noteDraft = nil
                 bar.model.savedNoteID = note.id
+            } catch RememberedNotes.Refusal.sourceUnavailable {
+                guard edit?.generation == ctx.generation else { return }
+                edit?.noteSource = nil
+                let blank = SavedNoteDraft(generation: generation)
+                blank.showSaveError(RememberedNotes.Refusal.sourceUnavailable)
+                bar.model.noteDraft = blank
             } catch {
                 draft.showSaveError(error)
             }
@@ -954,8 +956,7 @@ final class RewriteController {
         bar.model.notice = notice
         if edit?.wrote == true {
             edit?.noteSource = nil
-            bar.model.canRemember = false
-            bar.model.noteDraft = nil
+            if bar.model.noteDraft?.source != nil { bar.model.noteDraft = nil }
             bar.model.savedNoteID = nil
         }
         bar.model.focusToken += 1  // the field was disabled while working: give it focus back

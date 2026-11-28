@@ -81,12 +81,9 @@ public enum EditVoiceRoute {
         case insert = "Insert"
         case remember = "Remember"
 
-        public static func available(allowsEdit: Bool, allowsInsert: Bool, canRemember: Bool) -> [Mode] {
-            var modes: [Mode] = []
-            if allowsEdit { modes += [.draft, .edit] }
-            if allowsEdit || allowsInsert { modes.append(.insert) }
-            if canRemember { modes.append(.remember) }
-            return modes
+        public static func available(allowsEdit: Bool, allowsInsert: Bool) -> [Mode] {
+            if allowsEdit { return allCases }
+            return allowsInsert ? [.insert, .remember] : [.remember]
         }
 
         public func adjacent(in modes: [Mode], backward: Bool = false) -> Mode {

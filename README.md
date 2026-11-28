@@ -95,8 +95,8 @@ the reviewed text. Audio is held in memory. Optional cleanup for Mac transcripts
 
 - Background capture reads frontmost window text and copied text, skipping password fields,
   private windows, password managers, banking sites and anything you exclude.
-- **Remember** saves a selection you review in the writing popover. For ignored apps or sites,
-  enable **Manual saves only** in Settings › Privacy. Search, paste or delete excerpts in
+- **Remember** opens a note in the writing popover. It prefills an allowed selection or starts blank
+  so you can type or paste. To prefill from an ignored app or site, enable **Manual saves only** in Settings › Privacy. Search, paste or delete excerpts in
   Settings › Memory › Notes, with optional access in interactive chat.
 - Secrets such as card numbers and API keys are replaced with `[redacted]` before anything is saved.
 - Everything it captures stays in a local database on your Mac.

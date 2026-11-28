@@ -20,7 +20,6 @@ final class EditBarPanel {
         var mode: EditVoiceRoute.Mode = .edit
         var replacesSelection = false
         var allowsEdit = true
-        var canRemember = false
         var noteDraft: SavedNoteDraft?
         var savedNoteID: UUID?
         var noteError: String?
@@ -53,8 +52,7 @@ final class EditBarPanel {
         }
 
         var modes: [EditVoiceRoute.Mode] {
-            EditVoiceRoute.Mode.available(allowsEdit: allowsEdit, allowsInsert: recordEnabled,
-                                          canRemember: canRemember && !listening && !finalizing)
+            EditVoiceRoute.Mode.available(allowsEdit: allowsEdit, allowsInsert: recordEnabled)
         }
 
         var promptOnly: Bool { mode == .draft && onDeviceOnly }
@@ -192,7 +190,6 @@ final class EditBarPanel {
         model.mode = mode
         model.replacesSelection = replacesSelection
         model.allowsEdit = allowsEdit
-        model.canRemember = false
         model.noteDraft = nil
         model.savedNoteID = nil
         model.noteError = nil
@@ -396,6 +393,11 @@ struct EditBarView: View {
                 .accessibilityLabel("Dictation language: \(locale.name). Switch language.")
             }
             Spacer(minLength: 0)
+            if model.mode == .remember, model.listening, model.handsFree {
+                Button("Stop dictation") { actions?.record() }
+                    .buttonStyle(QuietButtonStyle())
+                    .disabled(!model.microphoneReady)
+            }
             if model.mode != .remember, model.canUndo { undoButton }
             closeButton
         }

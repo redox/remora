@@ -9,8 +9,11 @@ final class SavedNoteDraft {
     var error: String?
     var saving = false
     let generation: Int
+    /// A prefilled excerpt stays tied to its source even after the user edits it.
+    let source: FrontmostWindowReader.ContextSample?
 
-    init(text: String = "", generation: Int) {
+    init(text: String = "", generation: Int, source: FrontmostWindowReader.ContextSample? = nil) {
+        self.source = source
         self.text = text
         self.generation = generation
     }
