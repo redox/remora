@@ -34,6 +34,13 @@ struct RemoraApp: App {
         } label: {
             MenuBarLabel(env: env)
         }
+        Window("Meetings", id: MeetingsWindow.id) {
+            if let env { MeetingsWindow(env: env) }
+        }
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 940, height: 620)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
         Settings {
             if let env { SettingsView(env: env) } else { Text("Database unavailable.").padding() }
         }

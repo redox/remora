@@ -80,76 +80,95 @@ final class MeetingCloudStaging: Sendable {
     }
 }
 
-/// The upload consumer owns one batch and can queue two more per source. Audio from overlapping
-/// speakers stays on separate tracks. A discontinuity starts a fresh timestamped segment.
+/// Only a local compression worker runs during capture. The uploader is invoked by stop(),
+/// after the track is sealed, and expands one passage at a time.
 @MainActor final class MeetingCloudChannel {
     nonisolated let staging = MeetingCloudStaging()
-    let batches: AsyncStream<[MeetingCloudPiece]>
-    private let sink: AsyncStream<[MeetingCloudPiece]>.Continuation
-    private var batch: [MeetingCloudPiece] = []
+    private enum Event: Sendable {
+        case samples([MeetingCloudPiece])
+        case boundary
+    }
+    private let sink: AsyncStream<Event>.Continuation
+    private var hasOpenPassage = false
+    private let worker: Task<[MeetingAudioArchive.Passage], any Error>
+    private var sealed = false
 
     init() {
-        // Reserve the third slot for a partial batch when the devices stop.
-        (batches, sink) = AsyncStream.makeStream(bufferingPolicy: .bufferingOldest(3))
+        let (stream, sink) = AsyncStream<Event>.makeStream(bufferingPolicy: .bufferingOldest(16))
+        self.sink = sink
+        worker = Task.detached(priority: .utility) {
+            var archive = MeetingAudioArchive()
+            for await event in stream {
+                try Task.checkCancellation()
+                switch event {
+                case .samples(let pieces):
+                    for piece in pieces {
+                        try Task.checkCancellation()
+                        try archive.append(piece)
+                    }
+                case .boundary:
+                    try archive.endPassage()
+                }
+            }
+            try Task.checkCancellation()
+            try archive.endPassage()
+            return archive.passages
+        }
     }
 
     func confirm(through cutoff: TimeInterval, observedAt now: TimeInterval) -> Bool {
         enqueue(staging.confirm(through: cutoff, observedAt: now))
     }
 
-    func invalidate() -> Bool {
-        enqueue(staging.invalidate())
-    }
-
-    private func enqueue(_ pieces: [MeetingCloudPiece], finishing: Bool = false) -> Bool {
-        for piece in pieces {
-            if let previous = batch.last, piece.start - previous.end > 0.25, !flush(final: finishing) { return false }
-            batch.append(piece)
-            if let first = batch.first, piece.end - first.start >= 10 || batch.count >= 2048 {
-                if !flush(final: finishing) { return false }
-            }
-        }
-        return true
-    }
-
-    func finish() -> Bool {
-        let complete = enqueue(staging.invalidate(), finishing: true) && flush(final: true)
-        sink.finish()
-        return complete
-    }
-
-    func cancel() {
-        staging.invalidate()
-        batch.removeAll()
-        sink.finish()
-    }
-
-    private func flush(final: Bool = false) -> Bool {
-        guard !batch.isEmpty else { return true }
-        defer { batch.removeAll() }
-        if case .enqueued(let remaining) = sink.yield(batch) { return final || remaining > 0 }
+    func invalidate(endPassage: Bool = false) -> Bool {
+        guard enqueue(staging.invalidate()) else { return false }
+        guard endPassage, hasOpenPassage else { return true }
+        hasOpenPassage = false
+        if case .enqueued = sink.yield(.boundary) { return true }
         return false
     }
 
-    /// Check for silence before encoding. A no-speech response for nonzero input is also a normal
-    /// result. Permission checks in the caller happen after WAV encoding and before each request.
-    nonisolated static func transcribe(_ batch: [MeetingCloudPiece],
-                                       using upload: MeetingCloudTranscribe) async throws -> TranscriberResult? {
-        guard let first = batch.first, let last = batch.last else { return nil }
-        guard batch.contains(where: { piece in
-            let buffer = piece.audio.buffer
-            guard let samples = buffer.int16ChannelData else { return false }
-            return UnsafeBufferPointer(start: samples[0], count: Int(buffer.frameLength)).contains { $0 != 0 }
-        }) else { return nil }
-        try Task.checkCancellation()
-        guard let wav = DictationWAV.encode(batch.map(\.audio), input: MeetingCloudStaging.format) else {
-            throw OpenAITranscription.Failure.invalidAudio
+    private func enqueue(_ pieces: [MeetingCloudPiece]) -> Bool {
+        guard !pieces.isEmpty else { return true }
+        if case .enqueued = sink.yield(.samples(pieces)) {
+            hasOpenPassage = true
+            return true
         }
+        return false
+    }
+
+    func seal() -> Bool {
+        guard !sealed else { return true }
+        sealed = true
+        let accepted = invalidate()
+        sink.finish()
+        return accepted
+    }
+
+    func cancel() {
+        worker.cancel()
+        staging.invalidate()
+        sink.finish()
+    }
+
+    func passages() async throws -> [MeetingAudioArchive.Passage] { try await worker.value }
+
+    @concurrent static func transcribe(_ passage: MeetingAudioArchive.Passage,
+                                       using upload: MeetingCloudTranscribe) async throws -> TranscriberResult? {
+        let wav = try passage.wav()
         try Task.checkCancellation()
         do {
-            let text = try await upload(wav)
+            let text: String
+            do {
+                text = try await upload(wav)
+            } catch OpenAITranscription.Failure.httpStatus(let status) where [502, 503, 504].contains(status) {
+                // The upload closure rechecks this recording, its key and its permissions on each attempt.
+                try await Task.sleep(for: .milliseconds(500))
+                try Task.checkCancellation()
+                text = try await upload(wav)
+            }
             try Task.checkCancellation()
-            return TranscriberResult(text: text, isFinal: true, startSeconds: first.start, endSeconds: last.end)
+            return TranscriberResult(text: text, isFinal: true, startSeconds: passage.start, endSeconds: passage.end)
         } catch OpenAITranscription.Failure.emptyTranscript {
             return nil
         }

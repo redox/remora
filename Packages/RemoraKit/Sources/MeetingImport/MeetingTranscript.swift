@@ -20,6 +20,11 @@ public struct MeetingTranscript: Sendable {
         utterances.append(Utterance(text: text, start: start, end: end, microphone: microphone))
     }
 
+    /// Local recognition can deliver a final before the controller learns that verification was lost.
+    public mutating func discardUnverifiedTail(after cutoff: TimeInterval) {
+        utterances.removeAll { $0.end > cutoff }
+    }
+
     /// The app may learn of mute after the actual click. Drop speech spanning the uncertain
     /// interval, including recognition results that arrive during the final drain.
     public mutating func withholdMicrophone(after start: TimeInterval, until end: TimeInterval) {

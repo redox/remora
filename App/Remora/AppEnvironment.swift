@@ -448,7 +448,7 @@ final class AppEnvironment {
             dictation.start()
             onboarding.refresh()
         } else {
-            meetingRecording.interrupt(reason: "Meeting recording lost Accessibility permission.")
+            meetingRecording.discard()
             scheduler.stop()
             rewrite.stop()
             dictation.stop()

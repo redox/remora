@@ -21,7 +21,14 @@ public struct LocalMeetingSummary: Identifiable, Equatable, Sendable {
     }
 }
 
+public enum MeetingTranscriptionEngine: Codable, Equatable, Sendable {
+    case appleSpeech(language: String)
+    case openAI(model: String)
+}
+
 public struct LocalMeetingDetail: Sendable {
+    public let engine: MeetingTranscriptionEngine?
+    public let interruptionReason: String?
     public let summary: LocalMeetingSummary
     public let transcript: String
     public let notes: String?
@@ -46,7 +53,8 @@ public actor LocalMeetingLibrary {
 
     /// The transcript commits independently of any later attempt to generate notes.
     public func save(client: String, title: String, startedAt: Date, transcript: String,
-                     interrupted: Bool, context: WindowContext, generation: Int) throws -> UUID {
+                     engine: MeetingTranscriptionEngine, interrupted: Bool, interruptionReason: String? = nil,
+                     context: WindowContext, generation: Int) throws -> UUID {
         guard let bundle = context.bundleID, !bundle.isEmpty, !context.app.isEmpty,
               !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw MeetingImportError.invalidResponse
@@ -54,6 +62,7 @@ public actor LocalMeetingLibrary {
         let id = UUID()
         let arguments: StatementArguments = [
             id, startedAt, redactor.redact(client), redactor.redact(title), redactor.redact(transcript), interrupted,
+            try JSONEncoder().encode(engine), interrupted ? interruptionReason : nil,
             redactor.redact(context.app), redactor.redact(bundle), context.windowTitle.map(redactor.redact),
             context.url.map { redactor.redact($0.absoluteString) }, context.filePath.map(redactor.redact),
         ]
@@ -61,8 +70,8 @@ public actor LocalMeetingLibrary {
             try checkRecordingAllowed(context, in: d)
             try d.execute(sql: """
                 INSERT INTO local_meetings(id, started_at, client, title, transcript, interrupted,
-                                           source_app, source_bundle, source_title, source_url, source_path)
-                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                           transcription_engine, interruption_reason, source_app, source_bundle, source_title, source_url, source_path)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, arguments: arguments)
         }
         return id
@@ -151,7 +160,10 @@ public actor LocalMeetingLibrary {
         try db.reader.read { d in
             guard let row = try Row.fetchOne(d, sql: "SELECT * FROM local_meetings WHERE id = ?", arguments: [id]),
                   try Self.allows(row, policy: Self.policy(in: d)) else { return nil }
-            return LocalMeetingDetail(summary: LocalMeetingSummary(row), transcript: row["transcript"], notes: row["notes"])
+            let encoded: Data? = row["transcription_engine"]
+            let engine = encoded.flatMap { try? JSONDecoder().decode(MeetingTranscriptionEngine.self, from: $0) }
+            return LocalMeetingDetail(engine: engine, interruptionReason: row["interruption_reason"],
+                                      summary: LocalMeetingSummary(row), transcript: row["transcript"], notes: row["notes"])
         }
     }
 
@@ -201,7 +213,7 @@ public actor LocalMeetingLibrary {
         }
     }
 
-    private static func policy(in d: Database) throws -> CapturePolicy {
+    static func policy(in d: Database) throws -> CapturePolicy {
         let rules = try ExclusionStore.all(in: d).map { pattern in
             guard let rule = ExclusionRule(pattern: pattern) else { throw MeetingImportError.excluded }
             return rule
@@ -209,7 +221,7 @@ public actor LocalMeetingLibrary {
         return CapturePolicy(userRules: rules)
     }
 
-    private static func allows(_ row: Row, policy: CapturePolicy) -> Bool {
+    static func allows(_ row: Row, policy: CapturePolicy) -> Bool {
         let url: String? = row["source_url"]
         let context = WindowContext(app: row["source_app"], bundleID: row["source_bundle"],
                                     windowTitle: row["source_title"], url: url.flatMap(URL.init(string:)),

@@ -429,27 +429,42 @@ another check after half a second, so a quiet call keeps advancing the cutoff be
 Delayed cloud audio buffers can drain through the already verified cutoff when the call ends.
 A single recording holds a process-scoped output tap, plus microphone input while the meeting
 controls indicate unmuted audio. Chrome can mix other tabs into the recording. Missing or
-conflicting call evidence interrupts capture. When a complete scan finds no joined call, Remora
-finishes through the last verification and goes idle, even if Chrome stays open. A fresh verified
-join can start a new recording. A temporary audio or verification failure also allows a new recording
-of the same call after a fresh joined observation. Repeated failures back off from two to thirty
-seconds. An interruption before the first transcript shows its cause in the menu.
+conflicting call evidence closes both inputs immediately. A recording holds its verified intervals
+for up to 30 seconds while the detector looks for the same call, process, window and allowed
+source context. A fresh check after reopening the device must also succeed before accepting
+samples. Recovered intervals share one monotonic clock and one library entry. Nothing is
+captured in the gap. A confirmed departure, a different source, expiry or manual Stop ends the
+recording. Discovery can continue during post-call transcription.
 Stopping from the menu, including during retry, suppresses that call until
 the user leaves. Pause, lock, sleep, exclusion, or delete-all discards pending work.
 
 Without a saved OpenAI transcription key, Apple Speech uses the selected meeting language and
 its installed model. With the project key from Dictation settings, eligible app and unmuted
-microphone audio is uploaded in segments for automatic language detection. Meeting settings
-show the active provider and offer speech languages and downloads only for Apple Speech. Changing
-or removing the key during an OpenAI recording discards pending work. Audio already sent falls
-under the configured API project.
+microphone audio stays in RAM until the recording ends. A background worker losslessly compresses
+short PCM blocks with LZFSE. The retained size grows with the duration and signal on each track.
+Quitting loses the unfinished audio. Post-call transcription expands one passage at a time per
+track into a 16 kHz mono WAV. It prefers sustained pauses and separates capture intervals. Two
+minutes of continuous speech also ends a passage to bound request size and processing time.
+Each request rechecks the original key, capture permissions, exclusions and data generation. A
+502, 503 or 504 response allows one retry through the same checks. Removing or changing the key
+discards pending cloud audio. A request already sent is subject to the configured API project.
+
+Meeting settings show the active provider and offer languages and downloads for Apple Speech.
+Each recording saves its engine at capture time, including the OpenAI model or selected Apple
+Speech language. Older recordings have no engine metadata.
 
 Both inputs share an audio clock. Captions with a matching utterance, speaker and time can
 supply a remote name. The local library stores the redacted transcript, timestamps, source
 client and exclusion context (app, window title, URL or path). An on-device model can add
-notes, decisions and action items after the transcript commits. Recordings remain searchable
-and forgettable in Settings. Interactive chat and read-only MCP each have a separate opt-in
-for searching that same index. Import access and the choice of transcription provider are independent.
+notes, decisions and action items after the transcript commits.
+
+**Browse meetings in a dedicated window.** Meetings opens from the menu bar or Meeting sources
+settings. It combines recordings and imports in a newest-first, searchable list. The list loads
+dates, titles and sources in pages, and reads notes or transcripts when a meeting is selected.
+This keeps a growing archive out of the settings form. Both the list and reader recheck exclusions
+when the library changes.
+
+Interactive chat and read-only MCP each have a separate opt-in for searching recordings. Import access and the choice of transcription provider are independent.
 Keyword search returns up to five dated transcript and notes excerpts. An empty query returns recent calls.
 Each read checks its grant, capture pause and the stored source against current exclusions.
 Chat replies carry the IDs of recordings used directly or through history so another model request
@@ -513,8 +528,8 @@ unsigned Debug build. [Verification guidance](../.claude/skills/remora-verify/SK
 | Chat dictation | In both chat presentations, add dictated words to a typed draft, stop, edit and send. Try Esc, losing focus, closing, a silent recording, a Bluetooth mic, and a denied microphone permission. |
 | Chat window | Scroll to an earlier reply, enter a draft, choose **Open in window**, and take a window screenshot. Check the reading position, draft, resizing, and a running reply. Close the window and check the protected bar with pinning on and off. |
 | Chat and indicators | Real notch and secondary displays, hide and show the menu bar, hover and pin, IME, trackpad scroll, min size with 150% text, quiet switches between captured and excluded windows, badge placement, light and dark appearance, and accessibility display options. Send from older history and check that the question is visible before the reply. Scroll up mid-reply, then choose **Latest** and check that the view follows the rest of the reply. Open chat from a notification and check the selected message. Drag from one paragraph into the next after opening on hover, then press ⌘C. Check the copy icon on a question and a streaming reply, and the info icon on a completed reply. Return must never approve a card. |
-| Notifications and MCP | In the installed app, use Settings › Notifications › Send a test notification and check for the Remora app icon in the banner and Notification Center. Verify the permission prompt, wake catch-up, reminders with proactive messages off, sharing suppression, and delete-all cleanup. Test Connect and Update in real clients. For meeting sources, use test accounts and synthetic meetings to exercise authorization, resync, pause, forget, and disconnect. |
-| Local meeting recording | Use synthetic calls in regular Chrome Meet (including a solo instant meeting with the invitation panel open), Zoom Workplace, and Teams for Mac. Check joined, lobby, audio test, muted and camera-off, disconnected audio, app switches, minimized windows, overlapping calls, headsets, screen sharing and another playing tab. Check the red waveform below the capture dot in light and dark appearance, steady under Reduce Motion and gone when recording ends. Verify Apple Speech with a selected language, OpenAI language detection with a saved key and no installed speech model, removal of the key during a call, both transcript sources and playback, caption names, a distinctive final word just before manual stop or leaving, leave/rejoin, lock, sleep, exclusion, revocation, search, forget, and delete-all. |
+| Notifications and MCP | In the installed app, use Settings › Notifications › Send a test notification and check for the Remora app icon in the banner and Notification Center. Verify the permission prompt, wake catch-up, reminders with proactive messages off, sharing suppression, and delete-all cleanup. Test Connect and Update in real clients. In Meetings, switch between recorded and imported results, page back, and check that excluding or forgetting the selected meeting clears its contents. For meeting sources, use test accounts and synthetic meetings to exercise authorization, resync, pause, forget, and disconnect. |
+| Local meeting recording | Use synthetic calls in regular Chrome Meet (including a solo instant meeting with the invitation panel open), Zoom Workplace, and Teams for Mac. Check joined, lobby, audio test, muted and camera-off, disconnected audio, app switches, minimized windows, overlapping calls, headsets, screen sharing and another playing tab. Check the red waveform below the capture dot in light and dark appearance, steady under Reduce Motion and gone when recording ends. Verify Apple Speech with a selected language, OpenAI language detection with a saved key and no installed speech model, removal of the key during a call, both transcript sources and playback, caption names, a distinctive final word just before manual stop or leaving, confirmed departure, a brief hidden call resuming in one entry, a gap longer than 30 seconds, no transcription requests before Stop or departure, lock, sleep, exclusion, revocation, search, forget, and delete-all. |
 | Settings › Usage | With the pane open, rewrite or chat and check the new call appears without a refresh. Switch Today, 7 days and 30 days, click breakdown rows and legend entries to filter the log and click again to clear, sort by time and cost, and select a call to read the detail. During a usage-limit backoff, check the orange paused notice. Check light and dark appearance at the Settings window width. |
 | Distribution | Fresh macOS account, install and move, permissions, signed DMG and Gatekeeper, and an update from a real appcast. |
 

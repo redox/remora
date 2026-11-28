@@ -18,6 +18,7 @@ final class MeetingSourcesModel {
     private(set) var recordingAccess: Set<RecordingSearchAccess> = []
     @ObservationIgnored private let db: AppDatabase
     @ObservationIgnored private let store: ImportedMeetingStore
+    @ObservationIgnored let browser: MeetingBrowser
     @ObservationIgnored let recordings: LocalMeetingLibrary
     @ObservationIgnored private var notesTasks: [UUID: Task<Void, Never>] = [:]
     private(set) var generatingNotes: Set<UUID> = []
@@ -29,6 +30,7 @@ final class MeetingSourcesModel {
 
     init(db: AppDatabase) {
         self.db = db
+        browser = MeetingBrowser(db: db)
         recordings = LocalMeetingLibrary(db: db)
         store = ImportedMeetingStore(db)
         granola = GranolaAuthorization(browser: SystemBrowser())
@@ -114,19 +116,17 @@ final class MeetingSourcesModel {
         }
     }
 
-    func forget(_ meeting: ImportedMeeting) {
-        do {
-            try store.forget(meeting)
-            revision += 1
-        } catch {
-            errorMessage = "Could not forget this meeting."
-        }
+    func forget(_ meeting: ImportedMeeting) throws {
+        try store.forget(meeting)
+        revision += 1
     }
 
     func saveRecording(client: String, title: String, startedAt: Date, transcript: String,
-                       interrupted: Bool, context: WindowContext, generation: Int, llm: LLMService) async throws {
+                       engine: MeetingTranscriptionEngine, interrupted: Bool, interruptionReason: String?,
+                       context: WindowContext, generation: Int, llm: LLMService) async throws {
         let id = try await recordings.save(client: client, title: title, startedAt: startedAt,
-                                           transcript: transcript, interrupted: interrupted, context: context,
+                                           transcript: transcript, engine: engine, interrupted: interrupted,
+                                           interruptionReason: interruptionReason, context: context,
                                            generation: generation)
         revision += 1
         guard !Task.isCancelled else { return }
@@ -164,10 +164,6 @@ final class MeetingSourcesModel {
         } catch {
             errorMessage = "Could not save the meeting access setting."
         }
-    }
-
-    func search(_ query: String) async throws -> [ImportedMeeting] {
-        try await importer.search(query)
     }
 
     private func syncRecent() async {

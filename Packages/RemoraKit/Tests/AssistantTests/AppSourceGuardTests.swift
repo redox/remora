@@ -20,7 +20,10 @@ import Testing
         #expect(renewal.contains(".milliseconds(500)"))
         #expect(renewal.contains("check()"))
         #expect(renewal.contains("interrupt(reason:"))
-        #expect(controller.contains("finish(interrupted: !confirmed, through: active.lastVerified,"))
+        #expect(controller.contains("active.audio.seal(through: active.lastVerified)"))
+        #expect(controller.contains("active.sealedIntervals.append(active.audio)"))
+        #expect(controller.contains("recovery.canResume(meeting, policy: currentPolicy)"))
+        #expect(controller.contains("startCapture(active, meeting: meeting)"))
     }
 
     @Test func meetingLanguageAndSpeechAssetsFollowTheSavedTranscriptionKey() throws {
@@ -34,18 +37,30 @@ import Testing
     }
 
     @Test func meetingLibraryHidesCachedContentUntilItChecksTheCurrentExclusions() throws {
-        let view = try source("App/Remora/Settings/MeetingSourcesView.swift")
-        #expect(view.contains("ForEach(loadedRevision == model.revision ? results : [])"))
-        #expect(view.contains("if loadedRevision == model.revision, let detail"))
+        let view = try source("App/Remora/Meetings/MeetingsWindow.swift")
+        #expect(view.contains("loadedSearch == search"))
+        let reader = try source("App/Remora/Meetings/MeetingReader.swift")
+        #expect(reader.contains("loadedRevision == model.revision"))
         let model = try source("App/Remora/Settings/MeetingSourcesModel.swift")
         #expect(model.contains("guard !Task.isCancelled else { return }"))
+    }
+
+    @Test func savedMeetingDetailsDescribeTheRecordingSession() throws {
+        let controller = try source("App/Remora/Meetings/MeetingRecordingController.swift")
+        #expect(controller.contains("engine: recording.engine"))
+        #expect(controller.contains("language: language.rawValue"))
+        #expect(controller.contains(".openAI(model: OpenAITranscription.modelID)"))
+        #expect(controller.contains("interruptionReason: savedReason"))
+        let reader = try source("App/Remora/Meetings/MeetingReader.swift")
+        #expect(reader.contains("engineLabel(recording.engine)"))
+        #expect(reader.contains("recording.interruptionReason"))
     }
 
     @Test func meetingUploadsRequireTheOriginalKeyAndCurrentCapturePermission() throws {
         let controller = try source("App/Remora/Meetings/MeetingRecordingController.swift")
         let start = try #require(controller.range(of: "private func mayTranscribe("))
         let gate = controller[start.upperBound...].prefix(while: { $0 != "}" })
-        for check in ["active === recording", "allowed", "env.permissions.accessibilityGranted",
+        for check in ["owns(recording)", "recording.finishing", "allowed", "env.permissions.accessibilityGranted",
                       "env.permissions.microphone == .granted", "DataGeneration.current",
                       "SnapshotPolicy.current", "TranscriptionKeychain.load()"] {
             #expect(gate.contains(check))
@@ -343,7 +358,7 @@ import Testing
         let indicator = try #require(controller.range(of: "recordingClientName = meeting.client.displayName"))
         let update = controller[ready.upperBound..<indicator.lowerBound]
         #expect(update.contains("guard !active.finishing") && update.contains("if active.observingCall"))
-        for method in ["func discard()", "private func finish(interrupted:"] {
+        for method in ["private func discardActive()", "func interrupt(reason:", "private func finish(interrupted:"] {
             let body = try #require(controller.range(of: method))
             #expect(controller[body.upperBound...].components(separatedBy: "\n    }")[0].contains("recordingClientName = nil"))
         }

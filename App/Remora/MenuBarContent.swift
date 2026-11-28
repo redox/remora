@@ -8,6 +8,7 @@ import SwiftUI
 
 struct MenuBarContent: View {
     let env: AppEnvironment?
+    @Environment(\.openWindow) private var openWindow
     let updater: UpdaterController
 
     var body: some View {
@@ -62,6 +63,10 @@ struct MenuBarContent: View {
             .disabled(env.isDeletingAll)
             Divider()
             Button("Open chat") { env.bar.toggle() }
+            Button("Meetings") {
+                NSApp.activate()
+                openWindow(id: MeetingsWindow.id)
+            }
             Button("Settings…") { env.openSettings(tab: .general) }
             .keyboardShortcut(",")
             updateItem(busy: env.isBusyForUpdate)

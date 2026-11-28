@@ -19,8 +19,8 @@ the code that enforces them.
   Recorded meetings have separate, default-off grants for interactive chat and read-only MCP excerpts.
   Recheck recording IDs against current permissions and exclusions before replaying chat replies.
   Notes are generated on-device. With automatic recording enabled and a saved transcription API key,
-  verified meeting-app audio and unmuted microphone audio may be sent in segments for OpenAI
-  transcription. Chrome’s process audio can include other tabs. Audio stays local without a key.
+  verified meeting-app audio and unmuted microphone audio are compressed in RAM and may be sent
+  to OpenAI only after the recording ends. Recheck permission, generation, exclusions and key for every request. Chrome’s process audio can include other tabs. Audio stays local without a key.
   No analytics, crash reporting, remote config, fonts, CDNs or "phone home".
   [Meeting sources design](../../../docs/design.md#mcp-and-meeting-sources)
 - Speech-to-text defaults to Apple's local recognizer. A saved project key in Dictation settings

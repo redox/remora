@@ -123,7 +123,7 @@ public actor MeetingImporter {
         guard Self.allows(source, policy: SnapshotPolicy.current(db)) else { throw MeetingImportError.excluded }
     }
 
-    private static func allows(_ source: MeetingSource, title: String? = nil, policy: CapturePolicy) -> Bool {
+    static func allows(_ source: MeetingSource, title: String? = nil, policy: CapturePolicy) -> Bool {
         let url = URL(string: source.endpoint)
         if source.provider == .quill {
             let bundleID = "com.quillmeetings.Quill-desktop"

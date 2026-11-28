@@ -2,6 +2,24 @@ import Capture
 import Testing
 @testable import MeetingImport
 
+@Test func aBriefGapOnlyRejoinsTheSameAllowedWindowBeforeItsDeadline() {
+    func call(_ token: String = "first", title: String = "Planning", room: String = "room") -> VerifiedMeeting {
+        VerifiedMeeting(id: room, client: .zoom, pid: 42, bundleID: "us.zoom.xos",
+                        context: WindowContext(app: "Zoom", bundleID: "us.zoom.xos", windowTitle: title),
+                        micAllowed: true, captions: [], windowToken: token)
+    }
+    let now = ContinuousClock.now
+    let recovery = MeetingRecovery(call(), now: now)
+    let allow = CapturePolicy(userRules: [])
+    #expect(recovery.canResume(call(), policy: allow, now: now + .seconds(29)))
+    #expect(!recovery.canResume(call(), policy: allow, now: now + .seconds(30)))
+    #expect(!recovery.canResume(call("second"), policy: allow, now: now))
+    #expect(!recovery.canResume(call(title: "Different meeting"), policy: allow, now: now))
+    #expect(!recovery.canResume(call(room: "other"), policy: allow, now: now))
+    #expect(!recovery.canResume(call(), policy: .denyAll, now: now))
+    #expect(!recovery.canResume(call(), policy: CapturePolicy(userRules: [ExclusionRule(pattern: "app:Zoom")!]), now: now))
+}
+
 @Test func stoppedCallRemainsSuppressedAcrossUnknownObservations() {
     var policy = MeetingStartPolicy()
     policy.suppress("first")
@@ -87,6 +105,15 @@ import Testing
     timeline.append(text: "Remote speech", start: 4, end: 5, microphone: false)
     timeline.append(text: "Later sound", start: 5, end: 7, microphone: false)
     #expect(timeline.rendered(through: 5) == "[0:00] You: First sentence\n[0:04] Remote speech")
+}
+
+@Test func aRecoveredCallCannotRestoreAnUnverifiedLocalRecognitionResult() {
+    var transcript = MeetingTranscript()
+    transcript.append(text: "First", start: 0, end: 2, microphone: false)
+    transcript.append(text: "Unverified", start: 2, end: 4, microphone: true)
+    transcript.discardUnverifiedTail(after: 3)
+    transcript.append(text: "Resumed", start: 15, end: 17, microphone: true)
+    #expect(transcript.rendered() == "[0:00] First\n[0:15] You: Resumed")
 }
 
 @Test func loudspeakerEchoIsNotRepeatedAsTheLocalSpeaker() {

@@ -47,6 +47,25 @@ public struct MeetingStartPolicy: Sendable {
     }
 }
 
+/// A brief loss holds verified intervals under their original exclusion context. Both discovery
+/// and the check after device setup must still identify this window before capture can reopen.
+public struct MeetingRecovery: Sendable {
+    public let deadline: ContinuousClock.Instant
+    private let continuity: MeetingContinuity
+    private let context: WindowContext
+
+    public init(_ meeting: VerifiedMeeting, now: ContinuousClock.Instant = .now) {
+        deadline = now + .seconds(30)
+        continuity = meeting.continuity
+        context = meeting.context
+    }
+
+    public func canResume(_ meeting: VerifiedMeeting, policy: CapturePolicy, now: ContinuousClock.Instant = .now) -> Bool {
+        now < deadline && meeting.continuity == continuity &&
+            MeetingSourceCheck.evaluate(original: context, current: meeting.context, policy: policy) == .verified
+    }
+}
+
 /// The window provides observations on the audio clock, rather than per-person audio tracks.
 public struct TimedMeetingCaptions: Sendable {
     private struct Entry: Sendable {

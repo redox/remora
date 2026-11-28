@@ -10,20 +10,27 @@ public struct OpenAITranscription: Sendable {
 
     private struct Response: Decodable { let text: String }
 
+    public static let modelID = "gpt-transcribe"
     private static let endpoint = URL(string: "https://api.openai.com/v1/audio/transcriptions")!
     static let maximumAudioBytes = 24 * 1024 * 1024
     private let transport: any HTTPTransport
 
-    public init() {
+    private let requestTimeout: TimeInterval
+
+    public init(requestTimeout: TimeInterval = 12) {
+        self.requestTimeout = requestTimeout
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
         configuration.urlCredentialStorage = nil
         configuration.urlCache = nil
-        configuration.timeoutIntervalForResource = 15
+        configuration.timeoutIntervalForResource = requestTimeout + 3
         transport = URLSessionTransport(session: URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil))
     }
 
-    init(transport: any HTTPTransport) { self.transport = transport }
+    init(transport: any HTTPTransport) {
+        self.transport = transport
+        requestTimeout = 12
+    }
 
     public static func normalizedKey(_ input: String) -> String? {
         let key = input.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -46,13 +53,13 @@ public struct OpenAITranscription: Sendable {
         guard !wav.isEmpty, wav.count <= Self.maximumAudioBytes else { throw Failure.invalidAudio }
         try Task.checkCancellation()
         let boundary = UUID().uuidString
-        var body = Data(("--\(boundary)\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\ngpt-transcribe\r\n" +
+        var body = Data(("--\(boundary)\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n\(Self.modelID)\r\n" +
                          "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"dictation.wav\"\r\n" +
                          "Content-Type: audio/wav\r\n\r\n").utf8)
         body.append(wav)
         body.append(contentsOf: "\r\n--\(boundary)--\r\n".utf8)
 
-        var request = URLRequest(url: Self.endpoint, timeoutInterval: 12)
+        var request = URLRequest(url: Self.endpoint, timeoutInterval: requestTimeout)
         request.httpMethod = "POST"
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")

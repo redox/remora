@@ -49,7 +49,7 @@ Everything is stored on your Mac, in `~/Library/Application Support/Remora/remor
 - When Background memory and Proactive messages are on, Remora also scans for routines weekly on
   your Mac. Automatic findings stay in the inbox and are excluded from model replay and chat
   summaries. Adding an exclusion, forgetting a capture, or deleting all data removes these entries.
-- Locally recorded meetings are searchable in Settings › Meeting sources until you forget them or
+- Locally recorded meetings are searchable in the Meetings window until you forget them or
   delete all data. Remora keeps the client, date, redacted window title and available source URL or
   path so later exclusions can filter the recording. Remora holds audio in memory and discards it
   after use. An available on-device model generates notes, decisions and action items.
@@ -80,8 +80,8 @@ Everything is stored on your Mac, in `~/Library/Application Support/Remora/remor
   allows relevant excerpts from saved notes in interactive chat. It is off by default.
 - **Audio transcription at `api.openai.com/v1/audio/transcriptions`** uses the OpenAI API project
   key you save in Dictation settings. With a saved key, eligible writing audio is sent when recording
-  finishes, before you review the transcript. When automatic meeting recording is enabled, eligible meeting audio is sent in
-  segments during the call. Your API project handles usage and billing.
+  finishes, before you review the transcript. With automatic meeting recording enabled, eligible meeting audio is sent after
+  the recording ends. Your API project handles usage and billing.
 - **Update checks and downloads from GitHub (`github.com` and its release-asset hosts)**, which
   see your IP address and the app version.
 - **Dictation language models**, which macOS downloads from Apple the first time you dictate in a
@@ -103,15 +103,18 @@ Remora samples microphone audio while the meeting controls indicate that you are
 to mute can take time to appear through Accessibility. Use Stop in the menu bar to end recording.
 Without a saved transcription key, Apple Speech transcribes the recording on this Mac in the
 selected meeting language. With a key, Remora sends eligible portions of the meeting app audio
-and unmuted microphone audio to OpenAI during the call. The transcription request carries audio
+and unmuted microphone audio to OpenAI only after the recording ends. During the call, verified
+audio is compressed in memory. Quitting Remora discards any unfinished audio. The transcription request carries audio
 and the model name. OpenAI receives speech as recorded and detects the language. Remora redacts
 the returned text before saving it and generates meeting notes on the Mac. Removing the key selects Apple Speech for future meetings.
 
+When Remora loses sight of a call, it closes both audio inputs. If the same allowed call and window
+are verified again within 30 seconds, capture resumes under the same entry. The gap contains no
+audio. A confirmed departure, manual Stop, or expiry of the recovery window ends the recording.
 Verifiable speaker-labeled captions can supply remote names. Interruptions can save a partial
 transcript ending at the last verified call observation. The final seconds can be omitted when
 Remora detects that you have left. Pause, lock, sleep, exclusion of the call, and delete-all
-discard pending recordings and stop further uploads. Earlier segments may already have reached
-OpenAI. In Settings › Meeting sources › Recorded meetings, you can separately allow Remora chat
+discard pending recordings and stop further uploads. After transcription has started, OpenAI may already have received part of the ended recording. In Settings › Meeting sources › Access to meetings, you can separately allow Remora chat
 and connected MCP clients to search existing and future recordings. Both switches default to off.
 A search returns up to five dated excerpts and respects current exclusions and pause. Each MCP
 client controls how it uses excerpts it has received.

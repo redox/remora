@@ -183,6 +183,13 @@ enum Migrations {
                 t.add(column: "recording_ids", .text)
             }
         }
+        migrator.registerMigration("v10") { db in
+            // Earlier recordings saved only the interruption flag. Their engine and cause are unknown.
+            try db.alter(table: "local_meetings") { t in
+                t.add(column: "transcription_engine", .blob)
+                t.add(column: "interruption_reason", .text)
+            }
+        }
         return migrator
     }
 

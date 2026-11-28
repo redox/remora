@@ -22,7 +22,17 @@ import Testing
 
     private func save(_ text: String = "00:02 You: Telescope") async throws -> UUID {
         try await library.save(client: "Zoom", title: "Planning", startedAt: .now, transcript: text,
-                               interrupted: true, context: context, generation: 0)
+                               engine: .appleSpeech(language: "en-US"), interrupted: true, context: context, generation: 0)
+    }
+
+    @Test(arguments: [MeetingTranscriptionEngine.appleSpeech(language: "fr-FR"), .openAI(model: "test-model")])
+    func recordingDetailsKeepTheEngineUsedForThatCall(_ engine: MeetingTranscriptionEngine) async throws {
+        let id = try await library.save(client: "Zoom", title: "Planning", startedAt: .now, transcript: "Agenda",
+                                        engine: engine, interrupted: true, interruptionReason: "The call window changed.",
+                                        context: context, generation: 0)
+        let detail = try #require(try await library.detail(id: id))
+        #expect(detail.engine == engine)
+        #expect(detail.interruptionReason == "The call window changed.")
     }
 
     private func service(_ local: FakeLLMClient) -> LLMService {

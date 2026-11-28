@@ -51,7 +51,7 @@ enum DictationWAV {
         return true
     }
 
-    private static func wrap(_ pcm: Data) -> Data {
+    static func wrap(_ pcm: Data) -> Data {
         var wav = Data("RIFF".utf8)
         append(UInt32(pcm.count + headerSize - 8), to: &wav)
         wav.append(contentsOf: "WAVEfmt ".utf8)

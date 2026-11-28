@@ -316,13 +316,13 @@ public enum FeatureGuide {
             - **Notifications:** proactive messages on or off, macOS notification permission, a test notification.
             - **Shortcuts:** rewrite key, writing popover, fallback shortcut, sounds.
             - **Dictation:** on or off, language, optional OpenAI transcription, cleanup.
-            - **Meeting sources:** connect Quill, Granola or a compatible local server, and search or \
-              forget imported meetings. Optional chat access lets Remora send imported excerpts to OpenAI. \
+            - **Meeting sources:** connect Quill, Granola or a compatible local server. Open Meetings from the menu bar to search, read or \
+              forget recordings and imports. Optional chat access lets Remora send imported excerpts to OpenAI. \
               Enable recording there for Google Meet in Chrome, Zoom and Teams. Chrome audio can include \
               other tabs. With a transcription key saved in Dictation settings, eligible meeting app audio \
-              and your unmuted microphone are sent to OpenAI for automatic language detection. Without a \
+              and your unmuted microphone are sent to OpenAI after recording ends for automatic language detection. Without a \
               key, choose English or French for on-device transcription. Meeting notes are generated locally.
-              Under Recorded meetings, enable Use recordings in chat to ask about a recorded call.
+              Under Access to meetings, enable Use recordings in chat to ask about a recorded call.
               Share recordings with MCP clients separately enables excerpt search for connected clients.
             - **MCP:** connect, update or disconnect AI apps.
             - **Logs:** open the logs folder, export the last 24 hours, open Console. Logs never contain captured text, prompts or answers.
@@ -337,13 +337,12 @@ public enum FeatureGuide {
             - **⇧⌘G:** fallback shortcut, off by default (it is also Find Previous in many apps).
             - **Esc:** cancel a rewrite or close the writing popover.
 
-            Change them in Settings › Shortcuts. Quit Goldfish while using Remora: both use right ⌥.
+            Change them in Settings › Shortcuts.
             """),
         GuideSection(id: "troubleshooting", title: "Troubleshooting", body: """
             - **The key beeps:** the field is a password field or a password manager, or the app is not \
               responding. Remora also needs Accessibility (Settings › Privacy › Re-grant).
-            - **Nothing happens on the key:** check Settings › Shortcuts, and that another app (e.g. \
-              Goldfish) is not using right ⌥.
+            - **Nothing happens on the key:** check Settings › Shortcuts for conflicts with other apps.
             - **Not capturing an app:** the capture dot in the menu bar says why (excluded, private \
               window, password manager, paused).
             - **"Usage limit reached" or plan unavailable:** your ChatGPT plan's limit; Remora retries \

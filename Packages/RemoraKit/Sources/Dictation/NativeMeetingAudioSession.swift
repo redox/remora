@@ -92,8 +92,12 @@ final class MeetingAudioInput: Sendable {
     private let transcriber: any Transcriber
     private let hostTime: @Sendable () -> UInt64
     private var cloudChannels: [MeetingAudioSource: MeetingCloudChannel] = [:]
-    public private(set) var transcriptionInterrupted = false
+    public private(set) var transcriptionFailureReason: String?
+    public var transcriptionInterrupted: Bool { transcriptionFailureReason != nil }
     public private(set) var interruptedSource: MeetingAudioSource?
+    private var cloudUpload: MeetingCloudTranscribe?
+    private var finalizing = false
+    private var verifiedEnd = TimeInterval.infinity
     private var origin: UInt64?
     private var micAllowed = false
     private var micActive = false
@@ -119,7 +123,7 @@ final class MeetingAudioInput: Sendable {
     }
 
     public func start(bundleID: String, pid: Int32, locale: DictationLocale, micAllowed: Bool,
-                      cloudTranscribe: MeetingCloudTranscribe? = nil,
+                      cloudTranscribe: MeetingCloudTranscribe? = nil, timelineOrigin: UInt64? = nil,
                       verify: @escaping @MainActor () async -> Bool = { true },
                       onSegment: @escaping @MainActor (MeetingAudioSegment) -> Void,
                       onInterrupted: @escaping @MainActor () -> Void) async throws {
@@ -128,7 +132,8 @@ final class MeetingAudioInput: Sendable {
         self.micAllowed = micAllowed
         report = onSegment
         interruption = onInterrupted
-        let origin = hostTime()
+        cloudUpload = cloudTranscribe
+        let origin = timelineOrigin ?? hostTime()
         self.origin = origin
         do {
             let format: AVAudioFormat
@@ -146,9 +151,7 @@ final class MeetingAudioInput: Sendable {
                     Task { @MainActor in self?.interrupted(source: source) }
                 }
                 inputs[source] = input
-                if let cloud, let cloudTranscribe {
-                    tasks.append(consumeCloud(cloud, source: source, transcribe: cloudTranscribe))
-                } else {
+                if cloud == nil {
                     let results = transcriber.transcribe(locale, format: format, input: input.stream)
                     tasks.append(consumeLocal(results, source: source))
                 }
@@ -189,14 +192,17 @@ final class MeetingAudioInput: Sendable {
                               transcribe: @escaping MeetingCloudTranscribe) -> Task<Void, Never> {
         Task { [weak self] in
             do {
-                for await batch in channel.batches {
+                for passage in try await channel.passages() {
                     try Task.checkCancellation()
-                    if let result = try await MeetingCloudChannel.transcribe(batch, using: transcribe) {
-                        self?.receive(result, source: source)
+                    guard let self, passage.end <= verifiedEnd else { continue }
+                    if let result = try await MeetingCloudChannel.transcribe(passage, using: transcribe) {
+                        receive(result, source: source)
                     }
                 }
             } catch {
-                if !Task.isCancelled { self?.cloudFailed() }
+                if let self, !Task.isCancelled, transcriptionFailureReason == nil {
+                    transcriptionFailureReason = Self.uploadFailureMessage(error)
+                }
             }
         }
     }
@@ -209,17 +215,17 @@ final class MeetingAudioInput: Sendable {
         let now = elapsedSeconds
         for (source, cloud) in cloudChannels {
             let accepted = source == .microphone && !micAllowed
-                ? cloud.invalidate() : cloud.confirm(through: min(cutoff, now), observedAt: now)
+                ? cloud.invalidate(endPassage: true) : cloud.confirm(through: min(cutoff, now), observedAt: now)
             if !accepted {
-                cloudFailed()
+                archiveOverloaded()
                 return
             }
         }
     }
 
     public func invalidateUnverifiedAudio() {
-        for cloud in cloudChannels.values where !cloud.invalidate() {
-            cloudFailed()
+        for cloud in cloudChannels.values where !cloud.invalidate(endPassage: true) {
+            archiveOverloaded()
             return
         }
     }
@@ -227,7 +233,7 @@ final class MeetingAudioInput: Sendable {
     public func setMicAllowed(_ allowed: Bool) {
         micAllowed = allowed
         do { try updateMicrophone() } catch { interrupted(source: .microphone) }
-        if !allowed, cloudChannels[.microphone]?.invalidate() == false { cloudFailed() }
+        if !allowed, cloudChannels[.microphone]?.invalidate() == false { archiveOverloaded() }
     }
 
     private func updateMicrophone() throws {
@@ -243,7 +249,7 @@ final class MeetingAudioInput: Sendable {
     private func receive(_ result: TranscriberResult, source: MeetingAudioSource) {
         guard phase == .recording || phase == .awaitingFinalVerification || phase == .draining, result.isFinal,
               let start = result.startSeconds, let end = result.endSeconds,
-              start.isFinite, end.isFinite, start >= 0, end >= start else { return }
+              start.isFinite, end.isFinite, start >= 0, end >= start, end <= verifiedEnd else { return }
         let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         report?(.init(source: source, startSeconds: start, endSeconds: end, text: text))
@@ -262,15 +268,24 @@ final class MeetingAudioInput: Sendable {
 
     private func transcriberFailed() {
         guard phase != .ended else { return }
-        transcriptionInterrupted = true
+        transcriptionFailureReason = transcriptionFailureReason ?? "Apple Speech stopped transcribing this call."
         interrupted()
     }
 
-    private func cloudFailed() {
+    /// Store only a known failure category or HTTP status. Transport messages may include request details.
+    private static func uploadFailureMessage(_ error: any Error) -> String {
+        if case OpenAITranscription.Failure.httpStatus(let status) = error {
+            return "OpenAI transcription returned HTTP \(status)."
+        }
+        if (error as? URLError)?.code == .timedOut { return "The OpenAI transcription request timed out." }
+        if error is CancellationError { return "The audio was no longer eligible for OpenAI transcription." }
+        return "The OpenAI transcription request could not be completed."
+    }
+
+    private func archiveOverloaded() {
         guard phase != .ended else { return }
-        transcriptionInterrupted = true
-        for task in tasks { task.cancel() }
-        for cloud in cloudChannels.values { cloud.cancel() }
+        transcriptionFailureReason = "The meeting audio could not be buffered in memory."
+        // The worker still owns the verified prefix and can finish compressing it after capture closes.
         interrupted()
     }
 
@@ -293,28 +308,41 @@ final class MeetingAudioInput: Sendable {
         }
     }
 
+    /// Close devices synchronously on loss of verification. Late local finals must end before
+    /// the cutoff. Sealing an interval never starts a network request.
+    public func seal(through cutoff: TimeInterval) {
+        guard phase != .ended else { return }
+        verifiedEnd = min(verifiedEnd, cutoff)
+        if phase == .starting || phase == .idle { cancel(); return }
+        if phase != .draining { closeInputs() }
+        for cloud in cloudChannels.values where !cloud.seal() {
+            transcriptionFailureReason = "The final meeting audio could not be buffered in memory."
+        }
+    }
+
     public func stop() async {
         guard phase != .ended else { return }
-        if phase == .starting {
-            cancel()
+        if finalizing {
+            for task in tasks { await task.value }
             return
         }
-        if phase == .awaitingFinalVerification { phase = .draining }
-        if phase != .draining { closeInputs() }
-        for cloud in cloudChannels.values where !cloud.finish() {
-            cloudFailed()
-            break
+        finalizing = true
+        seal(through: verifiedEnd)
+        guard phase != .ended else { return }
+        if let cloudUpload {
+            for (source, channel) in cloudChannels {
+                tasks.append(consumeCloud(channel, source: source, transcribe: cloudUpload))
+            }
         }
         let tasks = self.tasks
-        // Allow up to four 15-second requests per track: in flight, two queued and the final partial.
-        let duration: Duration = cloudChannels.isEmpty ? .seconds(5) : .seconds(65)
-        let timeout = Task {
-            do { try await Task.sleep(for: duration) } catch { return }
-            if !cloudChannels.isEmpty { transcriptionInterrupted = true }
+        // Each post-call upload has a request timeout. A long call can need many passages.
+        let timeout: Task<Void, Never>? = cloudUpload == nil ? Task {
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            transcriptionFailureReason = "Transcription timed out while finishing the recording."
             for task in tasks { task.cancel() }
-        }
+        } : nil
         for task in tasks { await task.value }
-        timeout.cancel()
+        timeout?.cancel()
         finish()
     }
 
@@ -331,6 +359,7 @@ final class MeetingAudioInput: Sendable {
         tasks.removeAll()
         inputs.removeAll()
         cloudChannels.removeAll()
+        cloudUpload = nil
         report = nil
         interruption = nil
     }

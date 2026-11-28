@@ -115,6 +115,25 @@ struct MeetingCloudAudioTests {
         #expect(initial != resumed)
     }
 
+    @Test @MainActor func confirmedAudioWaitsForTheMeetingToEndBeforeAnyUpload() async throws {
+        let hardware = CloudTestHardware()
+        let clock = Locked<UInt64>(0)
+        let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
+                                                hostTime: { clock.withLock { $0 } })
+        var uploads = 0
+        try await session.start(bundleID: "example.meeting", pid: 10, locale: .fr, micAllowed: false,
+            cloudTranscribe: { _ in uploads += 1; return "Words" }, onSegment: { _ in }, onInterrupted: {})
+        for second in 0..<3 {
+            hardware.remote?.append(Self.tone(123), hostTime: AVAudioTime.hostTime(forSeconds: Double(second)))
+        }
+        clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 5) }
+        session.confirmVerified(through: 5, micAllowed: false)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(uploads == 0)
+        await session.stop()
+        #expect(uploads == 3)
+    }
+
     @Test @MainActor func cancellationPropagatesToAnUploadAndDropsItsLateResult() async throws {
         let hardware = CloudTestHardware()
         let clock = Locked<UInt64>(0)
@@ -133,9 +152,112 @@ struct MeetingCloudAudioTests {
         remote.append(Self.tone(200), hostTime: AVAudioTime.hostTime(forSeconds: 1))
         clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 2) }
         session.confirmVerified(through: 2, micAllowed: false)
+        let finishing = Task { await session.stop() }
         #expect(await eventually { started.withLock { $0 } })
         session.cancel()
+        await finishing.value
         #expect(await eventually { cancelled.withLock { $0 } })
+    }
+
+    @Test @MainActor func sealedIntervalsShareOneClockAndExcludeAudioFromTheGap() async throws {
+        let clock = Locked<UInt64>(0)
+        let hardware = CloudTestHardware()
+        var samples: [Int16] = []
+        var starts: [TimeInterval] = []
+        func beginInterval() async throws -> NativeMeetingAudioSession {
+            let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
+                                                    hostTime: { clock.withLock { $0 } })
+            try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
+                cloudTranscribe: { wav in
+                    samples.append(contentsOf: wav.dropFirst(44).withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) })
+                    return "Words"
+                }, timelineOrigin: 0, onSegment: { starts.append($0.startSeconds) }, onInterrupted: {})
+            return session
+        }
+        let first = try await beginInterval()
+        let oldInput = try #require(hardware.remote)
+        oldInput.append(Self.tone(10), hostTime: 0)
+        oldInput.append(Self.tone(90), hostTime: AVAudioTime.hostTime(forSeconds: 1))
+        clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 2) }
+        first.confirmVerified(through: 0.5, micAllowed: false)
+        first.seal(through: 0.5)
+        #expect(hardware.remote == nil && hardware.mic == nil)
+        oldInput.append(Self.tone(80), hostTime: AVAudioTime.hostTime(forSeconds: 3))
+        clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 8) }
+        let second = try await beginInterval()
+        hardware.remote?.append(Self.tone(70), hostTime: AVAudioTime.hostTime(forSeconds: 7))
+        hardware.remote?.append(Self.tone(20), hostTime: AVAudioTime.hostTime(forSeconds: 9))
+        clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 10) }
+        second.confirmVerified(through: 10, micAllowed: false)
+        second.seal(through: 10)
+        #expect(samples.isEmpty)
+        await first.stop()
+        await second.stop()
+        #expect(samples == Array(repeating: 10, count: 160) + Array(repeating: 20, count: 160))
+        #expect(starts.count == 2 && starts[0] == 0 && abs(starts[1] - 9) < 0.001)
+    }
+
+    @Test @MainActor func cancellingASealedRecordingNeverUploadsItsVerifiedAudio() async throws {
+        let clock = Locked<UInt64>(0)
+        let hardware = CloudTestHardware()
+        let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),
+                                                hostTime: { clock.withLock { $0 } })
+        try await session.start(bundleID: "example.meeting", pid: 10, locale: .en, micAllowed: false,
+            cloudTranscribe: { _ in Issue.record("Discarded audio was uploaded"); return "" },
+            onSegment: { _ in }, onInterrupted: {})
+        hardware.remote?.append(Self.tone(100), hostTime: 0)
+        clock.withLock { $0 = AVAudioTime.hostTime(forSeconds: 2) }
+        session.confirmVerified(through: 2, micAllowed: false)
+        session.seal(through: 2)
+        session.cancel()
+        await session.stop()
+    }
+
+    @Test func continuousSpeechStaysTogetherPastTenSecondsAndSplitsAtAQuietPause() throws {
+        let voiced = Self.tone(4_000)
+        let quiet = Self.tone(10)
+        var archive = MeetingAudioArchive()
+        for i in 0..<1_340 {
+            let audio = i < 1_300 ? voiced : quiet
+            try archive.append(MeetingCloudPiece(audio: audio, start: Double(i) / 100, end: Double(i + 1) / 100))
+        }
+        let passage = try #require(archive.passages.first)
+        #expect(archive.passages.count == 1 && passage.start == 0 && passage.end == 13.4)
+        let wav = try passage.wav()
+        #expect(wav.count == 44 + 1_340 * 320)
+        #expect(passage.blocks.reduce(0) { $0 + $1.count } < wav.count / 2)
+    }
+
+    @Test @MainActor func aTemporaryProviderOutageCanRecoverTheSameVerifiedBatch() async throws {
+        var archive = MeetingAudioArchive()
+        try archive.append(MeetingCloudPiece(audio: Self.tone(100), start: 0, end: 0.01))
+        try archive.endPassage()
+        let passage = try #require(archive.passages.first)
+        var uploads: [Data] = []
+        let result = try await MeetingCloudChannel.transcribe(passage) { audio in
+            uploads.append(audio)
+            if uploads.count == 1 { throw OpenAITranscription.Failure.httpStatus(503) }
+            return "Recovered"
+        }
+        #expect(uploads.count == 2 && uploads.first == uploads.last)
+        #expect(result?.text == "Recovered")
+    }
+
+    @Test @MainActor func aRejectedKeyAndARateLimitDoNotResendMeetingAudio() async throws {
+        var archive = MeetingAudioArchive()
+        try archive.append(MeetingCloudPiece(audio: Self.tone(100), start: 0, end: 0.01))
+        try archive.endPassage()
+        let passage = try #require(archive.passages.first)
+        for status in [401, 429] {
+            var attempts = 0
+            await #expect(throws: OpenAITranscription.Failure.httpStatus(status)) {
+                try await MeetingCloudChannel.transcribe(passage) { _ in
+                    attempts += 1
+                    throw OpenAITranscription.Failure.httpStatus(status)
+                }
+            }
+            #expect(attempts == 1)
+        }
     }
 
     @Test @MainActor func failureDuringFinalUploadMarksThePartialTranscript() async throws {
@@ -151,9 +273,10 @@ struct MeetingCloudAudioTests {
         session.confirmVerified(through: 2, micAllowed: false)
         await session.stop()
         #expect(session.transcriptionInterrupted)
+        #expect(session.transcriptionFailureReason?.contains("503") == true)
     }
 
-    @Test @MainActor func finalConfirmedBatchDrainsEvenWhenTheNetworkQueueIsFull() async throws {
+    @Test @MainActor func everyVerifiedPassageDrainsAfterStop() async throws {
         let hardware = CloudTestHardware()
         let clock = Locked<UInt64>(0)
         let session = NativeMeetingAudioSession(hardware: hardware, transcriber: FakeTranscriber(),

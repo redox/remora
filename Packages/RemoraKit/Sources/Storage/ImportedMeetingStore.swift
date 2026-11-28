@@ -170,7 +170,7 @@ public struct ImportedMeetingStore: Sendable {
         }
     }
 
-    private static func sources(in d: Database) throws -> [MeetingSource] {
+    public static func sources(in d: Database) throws -> [MeetingSource] {
         try SettingsStore.jsonValue([MeetingSource].self, forKey: sourcesKey, in: d) ?? []
     }
 

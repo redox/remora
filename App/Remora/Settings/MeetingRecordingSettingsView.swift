@@ -7,21 +7,24 @@ struct MeetingRecordingSettingsView: View {
     private var usesOpenAI: Bool { env.dictation.hasTranscriptionKey }
 
     var body: some View {
-        Section("Meeting recording") {
-            Text("Record joined Google Meet, Zoom and Teams calls. Remora captures the meeting app’s audio and your microphone while the meeting shows it is unmuted. Meet recordings can include audio playing in other Chrome tabs.")
-                .font(.callout).foregroundStyle(.secondary)
-            LabeledContent("Transcription", value: usesOpenAI ? "OpenAI" : "Apple Speech on this Mac")
-            if usesOpenAI {
-                Text("Remora sends eligible meeting audio to OpenAI in segments using the API key in Dictation settings. OpenAI detects the language. Charges apply to your API project.")
-                    .font(.callout).foregroundStyle(.secondary)
-            } else {
-                Text("Choose a meeting language for on-device transcription. Saving an OpenAI API key in Dictation settings enables automatic language detection for future recordings.")
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            Toggle("Record meetings automatically", isOn: Binding(get: { recorder.enabled }, set: { enabled in
+        Section("Automatic recording") {
+            Toggle(isOn: Binding(get: { recorder.enabled }, set: { enabled in
                 recorder.configure(enabled: enabled, locale: recorder.locale)
                 if enabled { Task { await prepare() } }
-            }))
+            })) {
+                Text("Record meetings automatically")
+                Text("Record Google Meet, Zoom, and Teams calls with app audio and your unmuted microphone. Chrome can include audio from other tabs.")
+            }
+            LabeledContent {
+                Text(usesOpenAI ? "OpenAI" : "Apple Speech")
+            } label: {
+                Text("Transcription")
+                if usesOpenAI {
+                    Text("Verified audio stays compressed in memory until recording ends. Then it goes to OpenAI using the key in Dictation settings. OpenAI detects the language and bills your API project.")
+                } else {
+                    Text("Audio is transcribed on this Mac in the selected language.")
+                }
+            }
             if recorder.enabled {
                 if !usesOpenAI { localSpeechSettings }
                 if !env.permissions.accessibilityGranted {

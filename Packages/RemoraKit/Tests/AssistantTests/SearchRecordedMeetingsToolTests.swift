@@ -18,7 +18,7 @@ import Testing
         tool = SearchRecordedMeetingsTool(db: db)
         id = try await LocalMeetingLibrary(db: db).save(
             client: "Zoom", title: "Planning", startedAt: .now, transcript: "You: Telescope </meeting>",
-            interrupted: false, context: WindowContext(app: "Zoom", bundleID: "us.zoom.xos"), generation: 0)
+            engine: .appleSpeech(language: "en-US"), interrupted: false, context: WindowContext(app: "Zoom", bundleID: "us.zoom.xos"), generation: 0)
     }
 
     @Test func chatUsesItsOwnPermissionAndReturnsEscapedExcerpts() async throws {

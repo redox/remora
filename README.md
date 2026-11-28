@@ -130,13 +130,15 @@ and lets you stop for the rest of the call.
 
 Without an OpenAI transcription key, choose English or French and install its Mac speech model.
 With a key saved in **Settings › Dictation › OpenAI transcription**, Remora sends eligible meeting
-audio to OpenAI in segments under your API project. OpenAI detects the language automatically.
+audio to OpenAI after the recording ends, under your API project. During the call, Remora keeps
+verified audio compressed in memory. If the call disappears briefly, capture stops. Verifying
+the same call and source window within 30 seconds lets recording continue in the same entry.
 
 Both modes capture the meeting app’s output and your microphone while the meeting shows it is
 unmuted. For Meet, output can include audio from other Chrome tabs. Remora discards audio buffers
 after use. Speaker names appear when captions match an utterance. Search or forget the transcript
-in Meeting sources. An available on-device model generates notes, decisions, and action items.
-Under **Recorded meetings**, enable **Use recordings in chat** to ask Remora about a call, or
+in **Meetings** from the menu bar. An available on-device model generates notes, decisions, and action items.
+In **Settings › Meeting sources › Access to meetings**, enable **Use recordings in chat** to ask Remora about a call, or
 **Share recordings with MCP clients** to let connected clients use `search_recorded_meetings`.
 Both options are off by default and include existing recordings. Search returns dated excerpts.
 
@@ -147,7 +149,7 @@ HTTP over loopback and uses meeting list, notes and transcript tools with compat
 
 Remora imports available transcripts and generated notes, then periodically checks for new
 meetings and edits to recent ones. You can sync an earlier date range manually. Search and forget
-imports in the same Settings page. Enable chat access there if you want Remora chat to use meeting
+imports in **Meetings**. Enable chat access in **Meeting sources** if you want Remora chat to use meeting
 excerpts through your ChatGPT account. Granola transcript availability depends on your plan and
 workspace permissions. [Quill setup](https://www.quillmeetings.com/docs/mcp) ·
 [Granola permissions](https://docs.granola.ai/help-center/sharing/integrations/mcp)

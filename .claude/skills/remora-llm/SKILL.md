@@ -20,7 +20,7 @@ the design and its linked Sign in with ChatGPT documentation.
   means the model default. `ResponsesClient` enforces this; don't bypass it.
 - Function tools work; hosted tools don't. Sign in with ChatGPT has no audio, transcription or
   embeddings endpoint. Dictation and meeting transcription share an optional project API key.
-  For meetings, a saved key selects automatic language detection from verified audio segments.
+  For meetings, a saved key selects post-call transcription of verified audio held compressed in memory.
   Without a key the recording uses Apple Speech with a local meeting language and model.
   [Writing and dictation design](../../../docs/design.md#writing-and-dictation)
 - Success is a `response.completed` event. Usage-limit errors can arrive mid-stream as
