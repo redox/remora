@@ -43,12 +43,6 @@ struct DictationSettingsView: View {
             Section {
                 Toggle("Enable voice dictation", isOn: enabledBinding)
             }
-            Section("Shortcut") {
-                Text("Hold the rewrite key to dictate and release to review. Choose Draft, Rewrite, or Insert, then press Return. Insert uses the text exactly as shown.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Text("For hands-free dictation, tap the key to open the popover, then click the microphone beside the Return arrow.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
             Section("Mac speech language") {
                 Picker("Default language", selection: binding(\.defaultLocale)) {
                     ForEach(DictationLocale.allCases, id: \.self) { Text($0.name).tag($0) }

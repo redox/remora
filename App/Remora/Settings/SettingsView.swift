@@ -53,7 +53,7 @@ struct SettingsView: View {
                 get: { env.settingsTab }, set: { if let tab = $0 { env.settingsTab = tab } })) { tab in
                 Label(tab.title, systemImage: tab.symbol).tag(tab)
             }
-            .navigationSplitViewColumnWidth(180)
+            .navigationSplitViewColumnWidth(195)
             .toolbar(removing: .sidebarToggle)
         } detail: {
             page(env.settingsTab)
@@ -76,7 +76,7 @@ struct SettingsView: View {
         case .memory: MemorySettingsView(env: env)
         case .notifications: NotificationsSettingsView(env: env)
         case .shortcuts:
-            ShortcutsSettingsView(rewrite: env.rewrite, openDictationSettings: { env.settingsTab = .dictation })
+            ShortcutsSettingsView(rewrite: env.rewrite)
         case .dictation: DictationSettingsView(env: env)
         case .mcp: MCPSettingsView()
         case .meetingSources: MeetingSourcesView(env: env)

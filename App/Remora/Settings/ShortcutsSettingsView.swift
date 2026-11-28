@@ -6,7 +6,6 @@ import SwiftUI
 /// Every change is saved and applied at once.
 struct ShortcutsSettingsView: View {
     let rewrite: RewriteController
-    let openDictationSettings: () -> Void
 
     private func binding<T>(_ keyPath: WritableKeyPath<ShortcutSettings, T>) -> Binding<T> {
         Binding(get: { rewrite.shortcuts[keyPath: keyPath] }, set: { value in
@@ -54,15 +53,8 @@ struct ShortcutsSettingsView: View {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
             }
-            Section("Dictation") {
-                Button("Dictation settings…", action: openDictationSettings)
-            }
             Section("Sounds") {
                 Toggle("Play sounds", isOn: binding(\.soundsEnabled))
-            }
-            Section {
-                Text("Quit Goldfish while using Remora: both use right ⌥.")
-                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
