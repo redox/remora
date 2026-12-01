@@ -50,6 +50,29 @@ private func failed(_ code: String?) -> ChatTurn {
     #expect(ChatPresentation.cost(0) == "est. $0.00")
 }
 
+@Test func nudgeCallDetailsDescribeTheRecordedStepsEvenWhenEveryCallUsesTheSameModel() throws {
+    let db = try AppDatabase.inMemory()
+    let store = LLMCallStore(db)
+    func record(_ job: String) throws -> Int64 {
+        let call = try store.insert(LLMCall(startedAt: .now, durationMs: 1, backend: "siwc", model: "test",
+                                            jobType: job, status: .completed))
+        return try #require(call.id)
+    }
+    let pick = try record("nudge_triage")
+    let draft = try record("nudge_write")
+    let check = try record("evidence_check")
+    let revision = try record("nudge_write")
+    let recheck = try record("evidence_check")
+    func purposes(_ ids: [Int64]) throws -> [String] {
+        try ChatPresentation.callDetails(ids: ids, db: db).map(\.purpose)
+    }
+    #expect(try purposes([pick, draft, check]) == ["Picked the nudge", "Wrote the draft", "Checked the draft"])
+    #expect(try purposes([pick, draft, check, revision, recheck]) ==
+            ["Picked the nudge", "Wrote the draft", "Checked the draft", "Revised the draft", "Checked the revision"])
+    #expect(try purposes([pick, draft, revision, recheck]) ==
+            ["Picked the nudge", "Wrote the draft", "Revised the draft", "Checked the revision"])
+}
+
 @Test func totalsSumTokensAndPricedCosts() {
     let a = GeneratedBy(model: "m", backend: "siwc", inputTokens: 100, outputTokens: 10, estCostUSD: 0.01, at: .now)
     let b = GeneratedBy(model: "m", backend: "siwc", inputTokens: 50, outputTokens: 5, estCostUSD: nil, at: .now)

@@ -67,7 +67,6 @@ final class ChatModel {
     @ObservationIgnored private let db: AppDatabase
     @ObservationIgnored private let store: ChatStore
     @ObservationIgnored private let inbox: InboxStore
-    @ObservationIgnored private let calls: LLMCallStore
     @ObservationIgnored private let toolKinds: @Sendable (String) -> ToolKind?
     @ObservationIgnored private let reminders: ReminderEngine
     @ObservationIgnored private let effects: any ActionEffects
@@ -85,7 +84,6 @@ final class ChatModel {
         self.db = db
         store = ChatStore(db)
         inbox = InboxStore(db)
-        calls = LLMCallStore(db)
         self.toolKinds = toolKinds
         self.reminders = reminders
         self.effects = effects
@@ -405,14 +403,12 @@ final class ChatModel {
         scrollTarget = turns.first { $0.inboxID == inboxID }?.id
     }
 
-    func details(for t: ChatTurn) async -> [GeneratedBy] {
+    func details(for t: ChatTurn) async -> [ChatPresentation.CallDetail] {
         // Store reads may wait for SQLite; opening a popover must not block typing or scrolling.
-        await Task.detached { [calls, ids = t.llmCallIDs, log = Self.log] in
-            ids.compactMap { id in
-                do { return try calls.generatedBy(callID: id) } catch {
-                    log.error("call details unreadable: \(String(describing: type(of: error)), privacy: .public)")
-                    return nil
-                }
+        await Task.detached { [db, ids = t.llmCallIDs, log = Self.log] in
+            do { return try ChatPresentation.callDetails(ids: ids, db: db) } catch {
+                log.error("call details unreadable: \(String(describing: type(of: error)), privacy: .public)")
+                return []
             }
         }.value
     }

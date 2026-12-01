@@ -35,6 +35,11 @@ public struct LLMCall: Codable, Sendable, Equatable, FetchableRecord, MutablePer
         self.estCostUSD = estCostUSD; self.artifactTable = artifactTable; self.artifactID = artifactID
     }
 
+    public var generatedBy: GeneratedBy {
+        GeneratedBy(model: model, backend: backend, inputTokens: inputTokens, outputTokens: outputTokens,
+                    estCostUSD: estCostUSD, at: startedAt)
+    }
+
     public static let databaseTableName = "llm_calls"
 
     enum CodingKeys: String, CodingKey {
@@ -117,10 +122,7 @@ public struct LLMCallStore: Sendable {
 
     /// nil when the call row is gone.
     public static func generatedBy(callID: Int64, in d: Database) throws -> GeneratedBy? {
-        try LLMCall.fetchOne(d, key: callID).map {
-            GeneratedBy(model: $0.model, backend: $0.backend, inputTokens: $0.inputTokens,
-                        outputTokens: $0.outputTokens, estCostUSD: $0.estCostUSD, at: $0.startedAt)
-        }
+        try LLMCall.fetchOne(d, key: callID)?.generatedBy
     }
 
     /// Rows with `since <= started_at < until` (no upper bound when nil), newest first; every row

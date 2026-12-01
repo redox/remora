@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import LLM
 import Storage
 
 /// What the chat panel shows for stored turns: error copy, tool activity, inbox labels and cost
@@ -67,6 +68,42 @@ public enum ChatPresentation {
         case .eveningWrap: "Evening wrap-up"
         case .nudge: "Nudge"
         case .reminder: "Reminder"
+        }
+    }
+
+    public struct CallDetail: Sendable {
+        public let purpose: String
+        public let usage: GeneratedBy
+    }
+
+    /// The turn records calls in execution order. Count writer passes because a local length
+    /// check can trigger a revision before the first model-based evidence check.
+    public static func callDetails(ids: [Int64], db: AppDatabase) throws -> [CallDetail] {
+        try db.reader.read { d in
+            var drafts = 0
+            var missingCall = false
+            return try ids.compactMap { id in
+                guard let call = try LLMCall.fetchOne(d, key: id) else {
+                    missingCall = true
+                    return nil
+                }
+                let purpose: String
+                switch JobType(rawValue: call.jobType) {
+                case .nudgeTriage:
+                    purpose = "Picked the nudge"
+                case .nudgeWrite, .morningBrief, .eveningWrap:
+                    drafts += 1
+                    if drafts > 1 { purpose = "Revised the draft" }
+                    else { purpose = missingCall ? "Worked on the draft" : "Wrote the draft" }
+                case .evidenceCheck:
+                    if drafts > 1 { purpose = "Checked the revision" }
+                    else { purpose = drafts == 1 && !missingCall ? "Checked the draft" : "Checked the evidence" }
+                case .chat: purpose = "Worked on the reply"
+                case .reminderPrompt: purpose = "Worked on the reminder"
+                default: purpose = UsageLabels.job(call.jobType)
+                }
+                return CallDetail(purpose: purpose, usage: call.generatedBy)
+            }
         }
     }
 

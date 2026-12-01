@@ -314,6 +314,13 @@ import Testing
         #expect(!view.contains("state.changed = true"))
     }
 
+    @Test func messageDetailsShowTheTotalCostBeforeTheIndividualCalls() throws {
+        let view = try source("App/Remora/Chat/MessageDetailsView.swift")
+        let calls = try #require(view.range(of: "ForEach(Array(calls"))
+        #expect(view[..<calls.lowerBound].contains("Total estimated cost"))
+        #expect(!view.contains("if calls.count > 1"))
+    }
+
     @Test func chatDetailsReadTheDatabaseOffTheMainActor() throws {
         let model = try source("App/Remora/Chat/ChatModel.swift")
         let details = try #require(model.range(of: "func details(for"))
