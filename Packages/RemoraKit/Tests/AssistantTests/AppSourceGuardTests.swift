@@ -121,7 +121,7 @@ import Testing
         let controller = try source("App/Remora/Rewrite/RewriteController.swift")
         let start = try #require(controller.range(of: "case .insertText:"))
         let submit = controller[start.upperBound...].components(separatedBy: "\n    }")[0]
-        let hide = try #require(submit.range(of: "bar.hideForPaste()"))
+        let hide = try #require(submit.range(of: "bar.hideAndReturnFocus()"))
         let task = try #require(submit.range(of: "Task {"))
         #expect(hide.lowerBound < task.lowerBound)
 
@@ -132,7 +132,23 @@ import Testing
         #expect(body[..<restore.lowerBound].contains("if edit?.generation == mine"))
         #expect(body[..<restore.lowerBound].contains("== context.originalPID"))
         #expect(body.contains("pasteReadyAt: pasteReadyAt"))
-        #expect(!body.contains("bar.hideForPaste()"))
+        #expect(!body.contains("bar.hideAndReturnFocus()"))
+    }
+
+    @Test func hidingTheWritingPanelReleasesInheritedKeyFocusForAnExternalEditor() throws {
+        let panel = try source("App/Remora/Rewrite/EditBarPanel.swift")
+        let close = try #require(panel.range(of: "func close()"))
+        let hide = try #require(panel.range(of: "func hideAndReturnFocus()"))
+        let closeBody = panel[close.upperBound...].components(separatedBy: "\n    }")[0]
+        #expect(closeBody.contains("hideAndReturnFocus()"))
+
+        let body = panel[hide.upperBound...].components(separatedBy: "\n    }")[0]
+        let wasKey = try #require(body.range(of: "let wasKey = panel.isKeyWindow"))
+        let orderOut = try #require(body.range(of: "panel.orderOut(nil)", range: wasKey.upperBound..<body.endIndex))
+        let release = try #require(body.range(of: "NSApp.deactivate()", range: orderOut.upperBound..<body.endIndex))
+        let checks = body[orderOut.upperBound..<release.lowerBound]
+        #expect(checks.contains("wasKey") && checks.contains("NSApp.keyWindow != nil"))
+        #expect(checks.contains("let front = NSWorkspace.shared.frontmostApplication, front != .current"))
     }
 
     @Test func rememberingASelectionUsesAnExplicitSaveButton() throws {

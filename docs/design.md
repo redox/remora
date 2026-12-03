@@ -272,6 +272,8 @@ It uses the field locally to verify the insertion target. A failed draft leaves 
 popover for retry. Insert places the reviewed text at the caret or replaces the selection, preserving whitespace and punctuation.
 Pressing Return in Insert hides the popover immediately so the target can regain keyboard focus
 during validation. If the target field has changed, the popover reopens with the text for retry.
+When the writing popover hides over another app, it returns the keyboard to that app even if
+AppKit selects another Remora panel to receive typing.
 
 **Finish the result before touching the target.** The original focused field, its text, and the
 selected range or caret are checked before applying a result. In a populated field, an unreadable
@@ -540,6 +542,7 @@ unsigned Debug build. [Verification guidance](../.claude/skills/remora-verify/SK
 | Area | Manual checks |
 | --- | --- |
 | Capture and insertion | Safari, Chrome, Arc if installed, Mail, Messages, Notes, Slack, VS Code/Cursor, Terminal, and web composers such as Gmail and LinkedIn. Submit a typed Draft prompt at a caret and over a selection. In an excluded app, verify that Draft explains that only what you submit can be sent to ChatGPT and can draft with Apple Intelligence unavailable. Exercise private windows, secure fields, pause, pasteboard restoration, undo, and the onboarding practice field. |
+| Writing focus | After using the chat bar, click into a Mail reply and submit a Draft at the caret above a signature. Check that the draft lands once and the next keystroke goes into the reply. Repeat with the chat bar pinned. |
 | Ghostty popover | Tap right Option with the prompt low in a tall terminal, then repeat in a split pane on a secondary display. Move the pointer inside and outside the focused pane. Check placement at the cursor when available, and the pointer or pane centre otherwise. Repeat with highlighted text. |
 | Google Docs popover | In Chrome, enable **Turn on screen magnifier support** in **Tools › Accessibility**. In a blank document, move the mouse away from the page and tap right Option. Repeat after moving the caret with the keyboard in a populated document or highlighting text. Verify placement follows the text. Disable the setting and verify pointer fallback when no text bounds are available. |
 | Dictation and notes | English and French, AZERTY Option typing, a Bluetooth microphone, hold and hands-free recording, Draft, Rewrite, Insert, cancel, and a mode switch followed immediately by Return. Verify that OpenAI transcription hides the EN/FR button and finalizes on release or Stop. Check exact insertion of leading spaces, punctuation and line breaks after review. The button returns when there is no saved transcription key. In an excluded app, speak a prompt and verify that Return drafts the result. Check that Listening appears when the microphone is ready and a silent recording shows an inline notice. Switch to Remember and back with a typed prompt, then review and explicitly save a selected or pasted note. Verify blank notes during pause and in excluded apps, selection previews with manual-only exclusions, and replay after deletion. |

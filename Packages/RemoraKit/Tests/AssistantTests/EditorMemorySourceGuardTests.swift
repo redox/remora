@@ -99,7 +99,7 @@ import Testing
         #expect(env[reset.lowerBound..<wiring.lowerBound].contains("rewrite.closeEditBar()"))
         let view = try source("App/Remora/Rewrite/EditBarPanel.swift")
         let close = try #require(view.range(of: "func close()"))
-        let paste = try #require(view.range(of: "func hideForPaste()"))
+        let paste = try #require(view.range(of: "func hideAndReturnFocus()"))
         #expect(view[close.lowerBound..<paste.lowerBound].contains("model.instruction = \"\""))
     }
 

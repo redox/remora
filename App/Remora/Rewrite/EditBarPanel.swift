@@ -272,12 +272,20 @@ final class EditBarPanel {
         model.handsFree = false
         model.recordingLocale = nil
         target = nil
-        panel.orderOut(nil)
+        hideAndReturnFocus()
         host.rootView = EditBarView(model: model, actions: nil)
     }
 
-    /// Before a paste: give key focus back to the user's field.
-    func hideForPaste() { panel.orderOut(nil) }
+    /// AppKit can pass the keyboard to another Remora panel when this one hides. Release
+    /// that inherited focus when the user's editor is still the frontmost app.
+    func hideAndReturnFocus() {
+        let wasKey = panel.isKeyWindow
+        panel.orderOut(nil)
+        if wasKey, NSApp.keyWindow != nil,
+           let front = NSWorkspace.shared.frontmostApplication, front != .current {
+            NSApp.deactivate()
+        }
+    }
 
     /// After a paste: take key focus back (still open).
     func restoreAfterPaste() {

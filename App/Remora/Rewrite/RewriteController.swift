@@ -592,7 +592,7 @@ final class RewriteController {
         case .insertText:
             // Give the target keyboard focus while the window and field are being checked.
             Self.log.info("exact insert submitted")
-            bar.hideForPaste()
+            bar.hideAndReturnFocus()
             bar.model.isWorking = true
             bar.model.notice = nil
             edit?.round = Task { [weak self] in await self?.insertDraft(draft, context: ctx) }
@@ -725,7 +725,7 @@ final class RewriteController {
         let current: String, round: EditRound
         do {
             if let source = ctx.docsSource {
-                bar.hideForPaste()
+                bar.hideAndReturnFocus()
                 defer { if edit?.generation == mine { bar.restoreAfterPaste() } }
                 current = try await readDocsSelection(source, field: field)
                 round = try RewriteFlow.editRound(EditSession(value: current, selection: nil), currentValue: current, selection: nil)
@@ -807,7 +807,7 @@ final class RewriteController {
 
     private func replaceDocsSelection(_ original: String, with replacement: String, field: FocusedField,
                                       source: FrontmostWindowReader.ContextSample, generation: Int) async -> InsertionOutcome {
-        bar.hideForPaste()
+        bar.hideAndReturnFocus()
         defer { if edit?.generation == generation { bar.restoreAfterPaste() } }
         guard (try? await readDocsSelection(source, field: field)) == original,
               edit?.generation == generation else { return .fieldChanged }
@@ -934,7 +934,7 @@ final class RewriteController {
                                           return
                                       }
                                       await MainActor.run { [weak self] in
-                                          if self?.edit?.generation == generation { self?.bar.hideForPaste() }
+                                          if self?.edit?.generation == generation { self?.bar.hideAndReturnFocus() }
                                       }
                                       // Let the app's window take key focus back before the focus check.
                                       try? await Task.sleep(for: .milliseconds(80))
