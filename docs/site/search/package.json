@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild search.jsx --bundle --minify --format=esm --target=es2022 --jsx=automatic --splitting --chunk-names=search-[hash] --log-level=warning --banner:js=\"/*! Licenses: search-licenses.txt */\""
+    "build": "esbuild search.jsx analytics.js --bundle --minify --format=esm --target=es2022 --jsx=automatic --splitting --chunk-names=search-[hash] --log-level=warning --banner:js=\"/*! Licenses: search-licenses.txt */\""
   },
   "dependencies": {
+    "@altertable/altertable-js": "^1.6.0",
     "docspot": "0.4.0",
     "minisearch": "^7.1.2",
     "react": "^19.2.0",

@@ -8,6 +8,12 @@ the browser from `assets/search.json`, so it needs no search service. `search/se
 and the build bundles it with esbuild into `assets/search.js` and `assets/search.css`, running
 `npm ci` in `search/` the first time. Docspot's Ask AI chat is off because the site has no backend.
 
+`search/analytics.js` measures the site's audience with the
+[Altertable SDK](https://github.com/altertable-ai/altertable-js) in audience mode. `layout.html`
+loads it once per page. It records page views and a `download_clicked` event with the release
+version, and does nothing on `localhost` or `127.0.0.1`. When you change what it sends, update
+`pages/privacy.html` and [PRIVACY.md](../../PRIVACY.md).
+
 ## Preview
 
 From the repository root, run:
