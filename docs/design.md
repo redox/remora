@@ -29,6 +29,12 @@ in Settings, and can forget individual material or delete the entire store. The 
 that history is machine-local and model features depend on the account and network. The optional
 dictation and meeting integrations have their own explicit controls. [Privacy policy](../PRIVACY.md)
 
+**Measure the website's audience without identifiers.** The public website, and never the app,
+reports page views and disk image download clicks to Altertable in audience mode: no cookies,
+browser storage, or user, session, or device identifiers. The SDK is bundled with the site at a
+locked version, so pages load no third-party script. The trade-off is that visits can't be linked,
+so there are no unique visitor or journey figures. [Website privacy](../PRIVACY.md#website)
+
 **Use one app process and a small read-only companion.** The app owns capture, storage writes,
 background jobs, global shortcuts, UI, and sign-in. The bundled `remora-mcp` executable reads the
 same SQLite file and can answer after the app quits. A dedicated capture daemon would survive a UI

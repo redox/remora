@@ -152,3 +152,18 @@ Remora.
 - Logs (`~/Library/Logs/Remora/` and the system log) hold events and counts only, never captured
   text, prompts or answers.
 - No telemetry, analytics or crash reporting.
+
+## Website
+
+This section covers only the Remora website, not the app. The website measures its audience in
+aggregate with [Altertable](https://altertable.ai), in a mode without cookies or identifiers.
+
+- Each page view sends the page address without its query string or fragment, the origin of the
+  site that linked to it, and the time. Clicking a link to the Remora disk image sends the same
+  page address and time, with the release version. Every event includes the measurement library's
+  name and version.
+- These events contain no user, session or device identifier. The measurement sets no cookies and
+  saves nothing in browser storage.
+- Events go from your browser to `api.altertable.ai`. As with any web request, that server sees
+  your IP address and browser user agent. Website searches run in your browser, and search terms
+  are not sent.

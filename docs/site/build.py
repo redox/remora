@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the public site with Python's standard library and bundle its search with npm."""
+"""Build the public site with Python's standard library and bundle its search and analytics with npm."""
 
 import argparse
 import json
@@ -172,11 +172,11 @@ def latest_download_url(repository):
     return next((asset["browser_download_url"] for asset in release["assets"] if asset["name"].endswith(".dmg")), "")
 
 
-def bundle_search():
-    """Bundle the Docspot search module into assets/search.js and assets/search.css."""
+def bundle_scripts():
+    """Bundle the Docspot search and the audience measurement into assets/."""
     npm = shutil.which("npm")
     if not npm:
-        raise SystemExit("The site search needs Node.js and npm. Install Node.js, then build again.")
+        raise SystemExit("The site needs Node.js and npm. Install Node.js, then build again.")
     if not (SEARCH / "node_modules").is_dir():
         subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=SEARCH, check=True)
     # Chunk names carry a content hash, so clear the previous build's chunks before writing new ones.
@@ -190,7 +190,7 @@ def bundle_search():
 
 
 def write_search_licenses(metafile):
-    """Publish the license of every npm package bundled into the search, as their MIT terms require."""
+    """Publish the license of every npm package bundled into the site, as their MIT terms require."""
     packages = set()
     for source in metafile["inputs"]:
         parts = Path(source).parts
@@ -202,20 +202,20 @@ def write_search_licenses(metafile):
         folder = SEARCH / "node_modules" / name
         manifest = json.loads((folder / "package.json").read_text(encoding="utf-8"))
         if "license" not in manifest:
-            raise SystemExit(f"{name} declares no license, so the site search can't publish it")
+            raise SystemExit(f"{name} declares no license, so the site can't publish it")
         files = sorted(folder.glob("LICEN[CS]E*")) + sorted(folder.glob("license*"))
         # A few packages ship only the license name; point to their source for the full text.
         text = files[0].read_text(encoding="utf-8").strip() if files else \
             f"The package ships no license file. See {manifest.get('homepage') or 'its repository'}."
         notices.append(f"{name} {manifest['version']} ({manifest['license']})\n\n{text}")
     (OUTPUT / "assets/search-licenses.txt").write_text(
-        "The site search bundles these packages.\n\n" + "\n\n---\n\n".join(notices) + "\n", encoding="utf-8")
+        "The site bundles these packages.\n\n" + "\n\n---\n\n".join(notices) + "\n", encoding="utf-8")
 
 
 def build(repository, branch, download_url):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SOURCE / "assets", OUTPUT / "assets", dirs_exist_ok=True)
-    bundle_search()
+    bundle_scripts()
     icons = REPO / "App/Remora/Assets.xcassets/AppIcon.appiconset"
     glyph = icons.parent / "RemoraGlyph.imageset" / "remora_2x.png"
     shutil.copyfile(icons / "icon_128x128_2x.png", OUTPUT / "assets/remora.png")
