@@ -209,8 +209,48 @@
           <figcaption class="shot-keys"><kbd>right ⌥</kbd></figcaption>
         </figure>
         <h3>Draft or rewrite with a prompt</h3>
-        <p>Tap right Option once to open the writing popover. Draft writes new text from your prompt. Rewrite revises the selection or, with just a cursor, the whole field. Use Insert for exact text. Tap again to cycle modes.</p>
-        <a href="@ROOT@docs/rewrite/#edit-mode">Draft and Rewrite</a>
+        <p>Tap right Option once to open the writing popover, then type what you want. It has four modes, so you decide what happens to your text.</p>
+        <a href="@ROOT@docs/rewrite/">Draft and Rewrite</a>
+      </article>
+      <article class="mode-guide">
+        <h3>Pick the right mode</h3>
+        <p>Tap right Option in a text field. The popover opens in Rewrite if you selected text, or in Draft if you didn’t. Tap again to switch.</p>
+        <div class="mode-grid">
+          <div class="mode-card">
+            <h4>Draft</h4>
+            <p>Writes new text at your cursor.</p>
+            <dl>
+              <div><dt>You ask</dt><dd>Tell Maya SSO is ready and ask for a test by Thursday</dd></div>
+              <div><dt>You get</dt><dd><mark>Hi Maya, SSO is ready on our side. Could your IT team test it by Thursday?</mark></dd></div>
+            </dl>
+          </div>
+          <div class="mode-card">
+            <h4>Rewrite</h4>
+            <p>Changes the text you selected, or the whole field without a selection.</p>
+            <dl>
+              <div><dt>You select</dt><dd>sso is ready, test it by thurs</dd></div>
+              <div><dt>You ask</dt><dd>Make this warmer</dd></div>
+              <div><dt>You get</dt><dd><mark>SSO is ready. Could you test it by Thursday?</mark></dd></div>
+            </dl>
+          </div>
+          <div class="mode-card">
+            <h4>Insert</h4>
+            <p>Places your exact words, with no rewording.</p>
+            <dl>
+              <div><dt>You type</dt><dd>See you Thursday at 10.</dd></div>
+              <div><dt>You get</dt><dd><mark>See you Thursday at 10.</mark></dd></div>
+            </dl>
+          </div>
+          <div class="mode-card">
+            <h4>Remember</h4>
+            <p>Saves a note and leaves your text alone.</p>
+            <dl>
+              <div><dt>You select</dt><dd>IT must verify SSO before kickoff</dd></div>
+              <div><dt>You get</dt><dd>A note in Remora, saved on your Mac</dd></div>
+            </dl>
+          </div>
+        </div>
+        <a href="@ROOT@docs/rewrite/#choose-a-mode">Compare the four modes</a>
       </article>
       <article>
         <figure class="shot shot-dictation" aria-label="The writing popover listening, with a live transcript under the caret">
@@ -241,7 +281,7 @@
           <figcaption class="shot-keys"><kbd>hold right ⌥</kbd></figcaption>
         </figure>
         <h3>Speak where you type</h3>
-        <p>Hold <kbd>right ⌥</kbd> to dictate in English or French. Review the live transcript, then insert your words or use them as an edit instruction.</p>
+        <p>Hold <kbd>right ⌥</kbd> to dictate in English or French. Review the live transcript, then use it as a prompt in Draft, an instruction in Rewrite, or your exact words in Insert.</p>
         <a href="@ROOT@docs/dictation/">Voice dictation</a>
       </article>
       <article>

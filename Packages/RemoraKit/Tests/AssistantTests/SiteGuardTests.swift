@@ -4,10 +4,10 @@ import Testing
 
 /// Ties the website's text to the code, as `FeatureGuideFiguresTests` does for the in-app guide.
 @Suite struct SiteGuardTests {
-    private static let pages = URL(fileURLWithPath: #filePath)
+    private static let repository = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("docs/site/pages")
+    private static let pages = repository.appendingPathComponent("docs/site/pages")
 
     /// Usage-limit backoff is the only throttle on background work.
     @Test func sitePagesDoNotMentionABackgroundBudget() throws {
@@ -39,5 +39,29 @@ import Testing
             #expect(popover.contains("title=\"\(title) (Return)\""))
             #expect(!popover.contains(">\(title)<"), "\(title) is a tooltip, not a visible label")
         }
+    }
+
+    /// The homepage cards, the guide's table and the README's table each explain every mode, in the
+    /// popover's order.
+    @Test func modeComparisonsCoverEveryModeInOrder() throws {
+        let expected = EditVoiceRoute.Mode.allCases.map(\.rawValue)
+        let home = try String(contentsOf: Self.pages.appendingPathComponent("home.html"), encoding: .utf8)
+        let guide = try String(contentsOf: Self.pages.appendingPathComponent("rewrite.html"), encoding: .utf8)
+        let readme = try String(contentsOf: Self.repository.appendingPathComponent("README.md"), encoding: .utf8)
+
+        #expect(home.matches(of: /<h4>([^<]*)<\/h4>/).map { String($0.output.1) } == expected)
+        #expect(guide.matches(of: /<th scope="row">([^<]*)<\/th>/).map { String($0.output.1) } == expected)
+        #expect(readme.matches(of: /(?m)^  \| \*\*(\w+)\*\* \|/).map { String($0.output.1) } == expected)
+    }
+
+    @Test func siteNamesTheModeThatOpensFirst() throws {
+        let selection = EditVoiceRoute.Mode.preferred(replacesSelection: true).rawValue
+        let caret = EditVoiceRoute.Mode.preferred(replacesSelection: false).rawValue
+        let home = try String(contentsOf: Self.pages.appendingPathComponent("home.html"), encoding: .utf8)
+        let guide = try String(contentsOf: Self.pages.appendingPathComponent("rewrite.html"), encoding: .utf8)
+
+        #expect(home.contains("opens in \(selection) if you selected text, or in \(caret) if you didn’t"))
+        #expect(guide.contains("Tap with text selected:</strong> the popover opens in <strong>\(selection)</strong>"))
+        #expect(guide.contains("Tap with just a cursor:</strong> it opens in <strong>\(caret)</strong>"))
     }
 }

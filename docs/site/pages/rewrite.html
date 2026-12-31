@@ -1,6 +1,51 @@
-<p class="lede">Remora’s rewrite key works in a focused text field. Double-tap <kbd>right ⌥</kbd> by itself to write into that field. Tap once to open the writing popover.</p>
+<p class="lede">Remora’s rewrite key works in a focused text field. Double-tap <kbd>right ⌥</kbd> to write straight away, or tap it once to open the writing popover and choose what happens.</p>
 
-<h2 id="choose-what-to-rewrite">Choose what to rewrite</h2>
+<h2 id="choose-a-mode">Choose a mode</h2>
+<p>The writing popover has four modes. The first three write into your field. Remember only saves a note.</p>
+<table class="mode-table">
+  <thead><tr><th scope="col">Mode</th><th scope="col">Use it when</th><th scope="col">What it reads</th><th scope="col">What happens to your text</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Draft</th><td data-label="Use it when">You want Remora to write something new.</td><td data-label="What it reads">Your prompt, the text around the cursor, and any selection. Where capture is allowed, also the window and relevant memory.</td><td data-label="What happens to your text">New text goes in at the cursor, or replaces the selection. The rest stays as it is.</td></tr>
+    <tr><th scope="row">Rewrite</th><td data-label="Use it when">The text is there, but you want it changed.</td><td data-label="What it reads">Your instruction and the selected text, or the whole field with no selection. Where capture is allowed, also the window and relevant memory.</td><td data-label="What happens to your text">The new version replaces the selection, or the whole field.</td></tr>
+    <tr><th scope="row">Insert</th><td data-label="Use it when">You already have the exact words, often from dictation.</td><td data-label="What it reads">Only the text in the popover. It uses no memory and no writing model.</td><td data-label="What happens to your text">Your words go in at the cursor, or replace the selection, exactly as shown.</td></tr>
+    <tr><th scope="row">Remember</th><td data-label="Use it when">You want to keep a passage for later.</td><td data-label="What it reads">The selected text when Remora may save it, or what you type or paste.</td><td data-label="What happens to your text">Nothing changes. A copy is saved to your notes on this Mac, with recognized secrets redacted.</td></tr>
+  </tbody>
+</table>
+<p>In private windows and excluded apps or sites, Draft uses only your prompt, and Rewrite runs on your Mac’s own model with just the text it changes. <a href="#privacy-and-permissions">Privacy and permissions</a></p>
+
+<h2 id="which-mode-opens">Which mode opens first</h2>
+<ul>
+  <li><strong>Tap with text selected:</strong> the popover opens in <strong>Rewrite</strong>.</li>
+  <li><strong>Tap with just a cursor:</strong> it opens in <strong>Draft</strong>.</li>
+  <li><strong>Hold to dictate:</strong> it opens in <strong>Draft</strong>, even with text selected. If the popover is already open, it keeps the current mode.</li>
+</ul>
+<p>To switch, tap <kbd>right ⌥</kbd> again or click a mode. Your prompt stays as you move between Draft, Rewrite, and Insert. You can type or <a href="@ROOT@docs/dictation/">dictate</a> in those three modes. Remember has no dictation. When Remora can’t edit the current field, the popover offers only Remember, plus Insert if dictation is on.</p>
+
+<h2 id="draft-mode">Draft: write something new</h2>
+<p>Put the cursor where the text should go, tap <kbd>right ⌥</kbd>, and describe what you want. Press <kbd>Return</kbd> or click the Return arrow. The new text goes in at the cursor and the popover closes.</p>
+<p>For example, type <code>Tell Maya SSO is ready and ask for a test by Thursday</code> in an empty reply. Remora writes the message.</p>
+<p>To draft a replacement for a selection, switch to <strong>Draft</strong> before you press Return.</p>
+
+<h2 id="edit-mode">Rewrite: change what’s there</h2>
+<ol>
+  <li>Select the text you want to change and tap <kbd>right ⌥</kbd> to open the writing popover in <strong>Rewrite</strong>.</li>
+  <li>In the popover, enter an instruction such as <code>Make this more direct</code> or <code>Translate to French</code>.</li>
+  <li>Press <kbd>Return</kbd> or click the Return arrow. The popover stays open so you can refine the new text, except in Google Docs. Press <kbd>Esc</kbd> or click outside to close it.</li>
+</ol>
+<p>For example, select <code>hey maya sso is ready to test. can your IT team check it by thursday?</code> and ask <code>Make this warmer and more direct</code>. Remora replaces the sentence with a new version.</p>
+<p>With no selection, tap <kbd>right ⌥</kbd> once to open the popover and again to switch to <strong>Rewrite</strong>. Enter an instruction and press <kbd>Return</kbd> to rewrite the whole field. Use <kbd>⇧ Return</kbd> to add a line to an instruction and the undo arrow or <kbd>⌘ Z</kbd> to undo the last edit while the popover is open.</p>
+<p>With <a href="@ROOT@docs/dictation/">dictation</a> enabled, hold <kbd>right ⌥</kbd> to speak an instruction, then release to review it. Select <strong>Rewrite</strong> before pressing <kbd>Return</kbd> to apply the instruction.</p>
+
+<h2 id="insert-text">Insert: use your exact words</h2>
+<p>Switch to <strong>Insert</strong>, type or dictate your text, and press <kbd>Return</kbd>. Remora puts it in the field exactly as the popover shows it, then closes.</p>
+<p>For example, dictate “See you Thursday at 10,” check the transcript, and press Return. Those words go in as shown. In Draft, Remora would treat them as a prompt and could change them.</p>
+
+<h2 id="remember">Remember: save it for later</h2>
+<p>Choose <strong>Remember</strong> to review the selected passage, or type or paste an excerpt. Choose <strong>Save to memory</strong> to keep it. You can switch back to your writing prompt at any time before saving. When the selection is unavailable or restricted, Remember opens an empty note. Find your notes later in <a href="@ROOT@docs/memory/#saved-notes"><strong>Settings › Memory › Notes</strong></a>. To save selections from an ignored app or site, set its rule to <a href="@ROOT@docs/data-controls/#manual-saves-only">Manual saves only</a>.</p>
+<p>For example, select <code>IT must verify SSO before kickoff</code> in your meeting notes and save it. The meeting notes stay as they are.</p>
+
+<h2 id="choose-what-to-rewrite">Double-tap to skip the popover</h2>
+<p>A double-tap needs no prompt. Remora looks at the field and decides what to do.</p>
 <table>
   <thead><tr><th scope="col">Field state</th><th scope="col">What Remora does</th></tr></thead>
   <tbody>
@@ -15,21 +60,6 @@
 <h2 id="draft-at-the-caret">Continue text at the cursor</h2>
 <p>Place the caret (the text cursor) where you want to continue a sentence or fill a gap, then double-tap <kbd>right ⌥</kbd> without selecting anything. Remora uses the text before and after the caret to draft just the new words. In an empty field, it drafts from available context, such as the email thread you’re replying to.</p>
 <p>If the caret moves while Remora drafts, or if Remora can’t locate it in a field that already contains text, the write is skipped.</p>
-
-<h2 id="edit-mode">Rewrite mode</h2>
-<ol>
-  <li>Select the text you want to change and tap <kbd>right ⌥</kbd> to open the writing popover in <strong>Rewrite</strong>.</li>
-  <li>In the popover, enter an instruction such as <code>Make this more direct</code> or <code>Translate to French</code>.</li>
-  <li>Press <kbd>Return</kbd> or click the Return arrow. The popover stays open so you can refine the new text. Press <kbd>Esc</kbd> or click outside to close it.</li>
-</ol>
-<p>With no selection, tap <kbd>right ⌥</kbd> once to open the popover and again to switch to <strong>Rewrite</strong>. Enter an instruction and press <kbd>Return</kbd> to rewrite the whole field. Use <kbd>⇧ Return</kbd> to add a line to an instruction and the undo arrow or <kbd>⌘ Z</kbd> to undo the last edit while the popover is open.</p>
-<p>With <a href="@ROOT@docs/dictation/">dictation</a> enabled, hold <kbd>right ⌥</kbd> to speak an instruction, then release to review it. Select <strong>Rewrite</strong> before pressing <kbd>Return</kbd> to apply the instruction.</p>
-
-<h2 id="insert-text">Draft text</h2>
-<p>With no selection, tap <kbd>right ⌥</kbd> to open the popover in <strong>Draft</strong>. Type or dictate what you want Remora to write, then press <kbd>Return</kbd> or click the Return arrow. To draft a replacement for a selection, switch to <strong>Draft</strong> before submitting. Choose <strong>Insert</strong> and press Return to insert your typed or dictated text exactly as shown.</p>
-
-<h2 id="remember">Remember a passage</h2>
-<p>Choose <strong>Remember</strong> to review the selected passage, or type or paste an excerpt. Choose <strong>Save to memory</strong> to keep it. You can switch back to your writing prompt at any time before saving. When the selection is unavailable or restricted, Remember opens an empty note. Find your notes later in <a href="@ROOT@docs/memory/#saved-notes"><strong>Settings › Memory › Notes</strong></a>. To save selections from an ignored app or site, set its rule to <a href="@ROOT@docs/data-controls/#manual-saves-only">Manual saves only</a>.</p>
 
 <h2 id="google-docs">Keep the popover near the text in Google Docs</h2>
 <p>In Chrome, open <strong>Tools › Accessibility</strong> in Google Docs and enable <strong>Turn on screen magnifier support</strong>. Docs then reports where the caret is, so the writing popover can open beside it. Without a reported position, the popover opens near the mouse pointer.</p>
