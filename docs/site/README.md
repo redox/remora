@@ -35,7 +35,13 @@ to build offline.
   repository README image is a render of the demo's Recall view.
 - The four cards under "Work in the apps you already use" carry small screenshots built the same
   way (`.shot` in `assets/site.css`). The README's `docs/images/remora-{rewrite,popover,dictation,chat}.png`
-  are 2× renders of those figures at 480 × 300. Re-render them when you change the cards.
+  are 2× renders of those figures at 480 × 300, without the border or rounded corners.
+  `remora-desktop.png` is a 1× render of `.demo-stage` at 1088 × 496. Re-render them in light mode,
+  with headless Chrome, when you change the cards.
+- The popover and chat mock-ups (`.demo-remora`) use the app's own point sizes, where `--pt` is one
+  point. Take sizes, labels and tooltips from `EditBarPanel.swift`, `ChatView.swift` and
+  `OverlayAppearance.swift`. The icons are inline SVG stand-ins for SF Symbols. `SiteGuardTests`
+  checks the popovers' mode names and Return arrow tooltips against the code.
 - Give each article section an `h2` with a stable `id`. The build uses these for the table of
   contents and search results.
 - Restyle search through the `--docspot-*` variables at the top of `assets/site.css`. They map to

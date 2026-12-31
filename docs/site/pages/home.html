@@ -1,4 +1,19 @@
 <main id="main">
+  <!-- Hand-drawn stand-ins for the SF Symbols the app uses. 20 units are one em. -->
+  <svg class="demo-symbols" aria-hidden="true" hidden>
+    <symbol id="icon-close" viewBox="0 0 30 30"><path stroke-width="2.4" d="m8.3 8.3 13.4 13.4m0-13.4L8.3 21.7"/></symbol>
+    <symbol id="icon-mic" viewBox="0 0 30 30"><rect x="12.2" y="5.2" width="5.6" height="12.3" rx="2.8"/><path d="M8.4 13v1.7a6.6 6.3 0 0 0 13.2 0V13M15 21v3.9m-4.6 0h9.2"/></symbol>
+    <symbol id="icon-return" viewBox="0 0 30 30"><path stroke-width="2.1" d="M16.7 7h5.6q2.2 0 2.2 2.2v6.2q0 2.2-2.2 2.2H5.5m5.6-5.6-5.6 5.6 5.6 5.5"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 30 30"><path stroke-width="2.1" d="M15 6.8v16.4M8.4 13.3 15 6.8l6.6 6.5"/></symbol>
+    <symbol id="icon-window" viewBox="0 0 30 30"><path d="M5.8 12.6V9q0-3.8 3.8-3.8h13.6Q27 5.2 27 9v8.7q0 3.8-3.8 3.8H12.2"/><path fill="currentColor" stroke="none" d="M8.5 8.8a.9.9 0 1 1 1.8 0 .9.9 0 0 1-1.8 0m2.9 0a.9.9 0 1 1 1.8 0 .9.9 0 0 1-1.8 0m2.9 0a.9.9 0 1 1 1.8 0 .9.9 0 0 1-1.8 0M.8 19.3a5 5 0 1 0 10 0 5 5 0 0 0-10 0m4.3-2.5a.7.7 0 0 1 1.4 0v1.8h1.8a.7.7 0 0 1 0 1.4H6.5v1.8a.7.7 0 0 1-1.4 0V20H3.3a.7.7 0 0 1 0-1.4h1.8z"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 30 30"><path stroke-width="1.6" d="M9.4 4.2h11.2c0 1.4-2.2 2.7-3.2 3.4l.4 5.2M9.4 4.2c0 1.4 2.2 2.7 3.2 3.4l-.4 5.2M8.1 18.4h13.8c.7-3.1-2.8-5.8-6.9-5.8s-7.6 2.7-6.9 5.8M15 18.4v7"/></symbol>
+    <symbol id="icon-options" viewBox="0 0 30 30"><path fill="currentColor" stroke="none" d="M5.7 15a2 2 0 1 1 4 0 2 2 0 0 1-4 0m7.3 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0m7.3 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0"/></symbol>
+    <symbol id="icon-collapse" viewBox="0 0 30 30"><path stroke-width="2.2" d="m7.5 18.8 7.5-7.5 7.5 7.5"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 30 30"><path d="M7.9 8.6h5.3l6.1 6.3v9.5q0 2.1-2.1 2.1H7.9q-2.1 0-2.1-2.1V10.7q0-2.1 2.1-2.1m5.2.2v4.4q0 1.9 1.9 1.9h4.1M10.6 7.4V5.7q0-2.1 2.1-2.1H18l6.1 6.3v9.5q0 2.1-2.1 2.1h-1.4M18 3.8v4.4q0 1.9 1.9 1.9h4"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 30 30"><circle cx="15" cy="15" r="9.1"/><path d="M15 14.2v5.6"/><circle fill="currentColor" stroke="none" cx="15" cy="10.6" r="1.35"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 30 30"><path fill="currentColor" stroke="none" d="m7 23 1.5-3.4L18.8 9.3l2 2L10.4 21.5zM19.8 8.3l1.2-1.1q.8-.8 1.6 0l.4.4q.8.8 0 1.6l-1.1 1.2z"/></symbol>
+    <symbol id="icon-waveform" viewBox="0 0 30 30"><path stroke-width="1.7" d="M6.6 13.4v3.3m3.3-7.3v11.4m3.4-15.2v19m3.3-14v8.9M20 7.7v14.7m3.4-9.8v5"/></symbol>
+  </svg>
   <section class="hero">
     <div class="landing-width hero-inner">
       <div class="hero-copy">
@@ -44,11 +59,24 @@
             <section class="demo-remora demo-chat" aria-label="Remora notch chat">
               <div class="demo-toolbar">
                 <span class="demo-chat-name"><span class="demo-glyph" aria-hidden="true"></span>Remora</span>
-                <span class="demo-accessories" aria-hidden="true">··· ⌃</span>
+                <span class="demo-accessories" aria-hidden="true">
+                  <span class="demo-button" title="Open in window"><svg class="demo-icon"><use href="#icon-window"/></svg></span>
+                  <span class="demo-button" title="Pin chat"><svg class="demo-icon"><use href="#icon-pin"/></svg></span>
+                  <span class="demo-button" title="Chat options"><svg class="demo-icon"><use href="#icon-options"/></svg></span>
+                  <span class="demo-button" title="Collapse chat"><svg class="demo-icon"><use href="#icon-collapse"/></svg></span>
+                </span>
               </div>
               <p class="demo-chat-question">What did Maya say was blocking kickoff?</p>
+              <div class="demo-message-actions demo-question-actions" aria-hidden="true"><span title="Copy message"><svg class="demo-icon"><use href="#icon-copy"/></svg></span><span title="Edit and resend your last message"><svg class="demo-icon"><use href="#icon-edit"/></svg>Edit</span></div>
               <p class="demo-chat-reply">On the pilot planning call, Maya said her IT team needs to verify SSO before the pilot can start.</p>
-              <div class="demo-composer" aria-hidden="true"><span>Ask Remora</span><span class="demo-send">↑</span></div>
+              <div class="demo-message-actions" aria-hidden="true"><span title="Copy message"><svg class="demo-icon"><use href="#icon-copy"/></svg></span><span title="Message details"><svg class="demo-icon"><use href="#icon-info"/></svg></span></div>
+              <div class="demo-composer demo-focused" aria-hidden="true">
+                <span class="demo-field">Ask Remora</span>
+                <span class="demo-actions">
+                  <span class="demo-button" title="Dictate message"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                  <span class="demo-button demo-submit demo-disabled" title="Send (Return)"><svg class="demo-icon"><use href="#icon-send"/></svg></span>
+                </span>
+              </div>
             </section>
           </div>
           <div class="demo-panel demo-writing" id="demo-rewrite" data-demo-panel="rewrite" hidden>
@@ -61,12 +89,16 @@
                 <p class="demo-note-title">Email draft to Maya</p>
                 <section class="demo-remora demo-editor" aria-label="Remora Rewrite popover">
                   <div class="demo-toolbar" aria-hidden="true">
-                    <span>Draft</span><span class="demo-selected">Rewrite</span><span>Insert</span><span>Remember</span><span class="demo-dismiss">×</span>
+                    <div class="demo-modes"><span>Draft</span><span class="demo-selected">Rewrite</span><span>Insert</span><span>Remember</span></div>
+                    <span class="demo-language" title="Switch dictation language">EN</span>
+                    <span class="demo-button demo-dismiss" title="Close editor (Esc)"><svg class="demo-icon"><use href="#icon-close"/></svg></span>
                   </div>
-                  <div class="demo-composer demo-edit-composer">
-                    <span class="demo-glyph" aria-hidden="true"></span>
-                    <span>Make this warmer and more direct</span>
-                    <span class="demo-selected">Rewrite selection</span>
+                  <div class="demo-composer demo-focused">
+                    <span class="demo-field"><span class="demo-glyph"></span>Make this warmer and more direct</span>
+                    <span class="demo-actions" aria-hidden="true">
+                      <span class="demo-button" title="Start dictation"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                      <span class="demo-button demo-submit" title="Rewrite selection (Return)"><svg class="demo-icon"><use href="#icon-return"/></svg></span>
+                    </span>
                   </div>
                 </section>
                 <p><mark>hey maya sso is ready to test. can your IT team check it by thursday?</mark></p>
@@ -83,12 +115,16 @@
                 <p class="demo-note-title">Internal rollout plan</p>
                 <section class="demo-remora demo-editor" aria-label="Remora dictation in the Draft popover">
                   <div class="demo-toolbar" aria-hidden="true">
-                    <span class="demo-selected">Draft</span><span>Rewrite</span><span>Insert</span><span class="demo-dismiss">×</span>
+                    <div class="demo-modes"><span class="demo-selected">Draft</span><span>Rewrite</span><span>Insert</span><span>Remember</span></div>
+                    <span class="demo-language" title="Switch dictation language">EN</span>
+                    <span class="demo-button demo-dismiss" title="Close editor (Esc)"><svg class="demo-icon"><use href="#icon-close"/></svg></span>
                   </div>
-                  <div class="demo-composer demo-edit-composer">
-                    <span class="demo-glyph" aria-hidden="true"></span>
-                    <span>we’ll invite the first team and schedule a check-in two weeks later</span>
-                    <span class="demo-selected">Draft and insert</span>
+                  <div class="demo-composer demo-focused">
+                    <span class="demo-field"><span class="demo-glyph"></span>we’ll invite the first team and schedule a check-in two weeks later</span>
+                    <span class="demo-actions" aria-hidden="true">
+                      <span class="demo-button" title="Start dictation"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                      <span class="demo-button demo-submit" title="Draft and insert (Return)"><svg class="demo-icon"><use href="#icon-return"/></svg></span>
+                    </span>
                   </div>
                 </section>
                 <p>After IT signs off, <span class="demo-caret" aria-hidden="true"></span></p>
@@ -140,24 +176,32 @@
             <div class="demo-document">
               <p>Thanks for the call. <span class="demo-caret"></span></p>
               <section class="demo-remora demo-editor">
-                <div class="demo-toolbar">
-                  <span class="demo-selected">Draft</span><span>Rewrite</span><span class="demo-dismiss">×</span>
+                <div class="demo-toolbar" aria-hidden="true">
+                  <div class="demo-modes"><span class="demo-selected">Draft</span><span>Rewrite</span><span>Insert</span><span>Remember</span></div>
+                  <span class="demo-language" title="Switch dictation language">EN</span>
+                  <span class="demo-button demo-dismiss" title="Close editor (Esc)"><svg class="demo-icon"><use href="#icon-close"/></svg></span>
                 </div>
-                <div class="demo-composer demo-edit-composer">
-                  <span class="demo-glyph"></span>
-                  <span>Add the kickoff date we agreed on</span>
-                  <span class="demo-selected">Draft and insert</span>
+                <div class="demo-composer demo-focused">
+                  <span class="demo-field"><span class="demo-glyph"></span>Add the kickoff date we agreed on</span>
+                  <span class="demo-actions" aria-hidden="true">
+                    <span class="demo-button" title="Start dictation"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                    <span class="demo-button demo-submit" title="Draft and insert (Return)"><svg class="demo-icon"><use href="#icon-return"/></svg></span>
+                  </span>
                 </div>
               </section>
               <p><mark>kickoff monday if IT is ready</mark></p>
               <section class="demo-remora demo-editor">
-                <div class="demo-toolbar">
-                  <span>Draft</span><span class="demo-selected">Rewrite</span><span class="demo-dismiss">×</span>
+                <div class="demo-toolbar" aria-hidden="true">
+                  <div class="demo-modes"><span>Draft</span><span class="demo-selected">Rewrite</span><span>Insert</span><span>Remember</span></div>
+                  <span class="demo-language" title="Switch dictation language">EN</span>
+                  <span class="demo-button demo-dismiss" title="Close editor (Esc)"><svg class="demo-icon"><use href="#icon-close"/></svg></span>
                 </div>
-                <div class="demo-composer demo-edit-composer">
-                  <span class="demo-glyph"></span>
-                  <span>Make this a full sentence</span>
-                  <span class="demo-selected">Rewrite selection</span>
+                <div class="demo-composer demo-focused">
+                  <span class="demo-field"><span class="demo-glyph"></span>Make this a full sentence</span>
+                  <span class="demo-actions" aria-hidden="true">
+                    <span class="demo-button" title="Start dictation"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                    <span class="demo-button demo-submit" title="Rewrite selection (Return)"><svg class="demo-icon"><use href="#icon-return"/></svg></span>
+                  </span>
                 </div>
               </section>
             </div>
@@ -179,13 +223,17 @@
             <div class="demo-document">
               <p>After IT signs off, <span class="demo-caret"></span></p>
               <section class="demo-remora demo-editor">
-                <div class="demo-toolbar">
-                  <span class="demo-selected">Draft</span><span>Rewrite</span><span>EN</span><span class="shot-muted">Record</span><span class="demo-dismiss">×</span>
+                <div class="demo-toolbar" aria-hidden="true">
+                  <div class="demo-modes"><span class="demo-selected">Draft</span><span>Rewrite</span><span>Insert</span><span>Remember</span></div>
+                  <span class="demo-language" title="Switch dictation language">EN</span>
+                  <span class="demo-button demo-dismiss" title="Close editor (Esc)"><svg class="demo-icon"><use href="#icon-close"/></svg></span>
                 </div>
-                <div class="demo-composer demo-edit-composer">
-                  <span class="shot-mic"></span>
-                  <span>we’ll invite the first team and check in after two <span class="shot-partial">weeks</span></span>
-                  <span class="shot-muted">Draft and insert</span>
+                <div class="demo-composer">
+                  <span class="demo-field"><svg class="demo-icon demo-listening"><use href="#icon-waveform"/></svg>we’ll invite the first team and check in after two weeks</span>
+                  <span class="demo-actions" aria-hidden="true">
+                    <span class="demo-button demo-disabled" title="Start dictation"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                    <span class="demo-button demo-submit demo-disabled" title="Draft and insert (Return)"><svg class="demo-icon"><use href="#icon-return"/></svg></span>
+                  </span>
                 </div>
               </section>
             </div>
@@ -203,9 +251,15 @@
           <section class="demo-remora demo-chat shot-chat-panel" aria-hidden="true">
             <div class="demo-toolbar">
               <span class="demo-chat-name"><span class="demo-glyph"></span>Remora</span>
-              <span class="demo-accessories">··· ⌃</span>
+              <span class="demo-accessories" aria-hidden="true">
+                <span class="demo-button" title="Open in window"><svg class="demo-icon"><use href="#icon-window"/></svg></span>
+                <span class="demo-button" title="Pin chat"><svg class="demo-icon"><use href="#icon-pin"/></svg></span>
+                <span class="demo-button" title="Chat options"><svg class="demo-icon"><use href="#icon-options"/></svg></span>
+                <span class="demo-button" title="Collapse chat"><svg class="demo-icon"><use href="#icon-collapse"/></svg></span>
+              </span>
             </div>
             <p class="demo-chat-question">What did I leave open this week?</p>
+            <div class="demo-message-actions demo-question-actions" aria-hidden="true"><span title="Copy message"><svg class="demo-icon"><use href="#icon-copy"/></svg></span><span title="Edit and resend your last message"><svg class="demo-icon"><use href="#icon-edit"/></svg>Edit</span></div>
             <div class="demo-chat-reply">
               <p>Three things are still open:</p>
               <ul>
@@ -214,7 +268,14 @@
                 <li>Book the pilot check-in</li>
               </ul>
             </div>
-            <div class="demo-composer"><span>Ask Remora</span><span class="demo-send">↑</span></div>
+            <div class="demo-message-actions" aria-hidden="true"><span title="Copy message"><svg class="demo-icon"><use href="#icon-copy"/></svg></span><span title="Message details"><svg class="demo-icon"><use href="#icon-info"/></svg></span></div>
+            <div class="demo-composer demo-focused" aria-hidden="true">
+              <span class="demo-field">Ask Remora</span>
+              <span class="demo-actions">
+                <span class="demo-button" title="Dictate message"><svg class="demo-icon"><use href="#icon-mic"/></svg></span>
+                <span class="demo-button demo-submit demo-disabled" title="Send (Return)"><svg class="demo-icon"><use href="#icon-send"/></svg></span>
+              </span>
+            </div>
           </section>
         </figure>
         <h3>Ask about your work</h3>
