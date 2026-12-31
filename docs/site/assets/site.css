@@ -660,6 +660,42 @@ kbd {
 .feature-grid a, .privacy-inner a { font-size: .92rem; font-weight: 550; }
 .feature-grid a { margin-top: auto; }
 
+.feature-grid .mode-guide { grid-column: 1 / -1; }
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .9rem;
+  width: 100%;
+  margin-block: .5rem 1rem;
+}
+
+.mode-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  background: var(--surface);
+}
+
+/* The mode name looks like the selected mode in the popover mock-ups. */
+.mode-card h4 {
+  width: fit-content;
+  margin: 0;
+  padding: .2rem .6rem;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mode-card p { margin-block: .6rem .75rem; font-weight: 550; line-height: 1.4; }
+.mode-card dl { display: grid; gap: .55rem; margin: 0; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .88rem; line-height: 1.45; }
+.mode-card dt { color: var(--subtle); font-size: .8rem; }
+.mode-card dd { margin: 0; }
+.mode-card mark { background: light-dark(#c8e0fc, #264c72); color: inherit; }
+
 /* Card screenshots reuse the hero demo's pieces at a smaller scale, so they follow the theme
    and stay sharp. They show the app's real labels: keep them in step with the UI. */
 .shot {
@@ -971,6 +1007,10 @@ kbd {
 .article th { color: var(--ink); font-weight: 620; border-color: var(--line-strong); background: var(--soft); }
 .article td:first-child { min-width: 7rem; }
 
+.mode-table { table-layout: fixed; }
+.article .mode-table th:first-child { width: 6.4rem; }
+.article .mode-table tbody th { background: transparent; border-color: var(--line); }
+
 .tool-list { border-top: 1px solid var(--line); font-size: .94rem; }
 
 .tool-list > div {
@@ -1034,7 +1074,17 @@ kbd {
   .shot { aspect-ratio: 8 / 7; }
 }
 
+@media (max-width: 60rem) {
+  .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 45rem) {
+  /* Four columns don't fit a phone: each mode becomes a labelled block. */
+  .mode-table thead { display: none; }
+  .mode-table :is(tbody, tr, th, td) { display: block; }
+  .mode-table tr { padding-block: .7rem; border-bottom: 1px solid var(--line-strong); }
+  .article .mode-table :is(th, td) { width: auto; padding: .15rem 0; border: 0; }
+  .mode-table td::before { content: attr(data-label) ": "; color: var(--ink); font-weight: 600; }
   :root { --header-height: 3.7rem; }
   .header-inner, .footer-inner, .landing-width, .docs-layout { width: calc(100% - 2rem); }
   .header-inner, .top-nav { gap: .8rem; }
@@ -1070,6 +1120,7 @@ kbd {
 }
 
 @media (max-width: 33rem) {
+  .mode-grid { grid-template-columns: 1fr; }
   .demo-menus span, .demo-status .demo-wifi, .demo-status .demo-battery { display: none; }
   .demo-status { gap: .35rem; }
   .demo-panel .demo-editor { --pt: .052rem; }

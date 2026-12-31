@@ -42,6 +42,8 @@ to build offline.
   point. Take sizes, labels and tooltips from `EditBarPanel.swift`, `ChatView.swift` and
   `OverlayAppearance.swift`. The icons are inline SVG stand-ins for SF Symbols. `SiteGuardTests`
   checks the popovers' mode names and Return arrow tooltips against the code.
+- The homepage's mode cards, the guide's comparison table and the README's mode table explain the
+  same four modes. `SiteGuardTests` checks their names, their order and the mode that opens first.
 - Give each article section an `h2` with a stable `id`. The build uses these for the table of
   contents and search results.
 - Restyle search through the `--docspot-*` variables at the top of `assets/site.css`. They map to

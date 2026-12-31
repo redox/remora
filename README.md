@@ -13,10 +13,10 @@ apps read-only access over MCP. Remora uses your ChatGPT plan for rewrite, memor
 | Rewrite in place | Draft or rewrite with a prompt |
 |---|---|
 | ![A selected sentence in a Mail reply with Remora's Writing badge below it](docs/images/remora-rewrite.png) | ![The writing popover in Draft, drafting at the caret, and in Rewrite, rewriting a selection](docs/images/remora-popover.png) |
-| Double-tap **right ⌥** to rewrite the selection, or continue your sentence at the caret. | Tap **right ⌥** once for the writing popover: **Draft** writes new text from your prompt, **Rewrite** changes the selection. Tap again to cycle through **Draft**, **Rewrite**, **Insert** and **Remember**. |
+| Double-tap **right ⌥** to rewrite the selection, or continue your sentence at the caret. | Tap **right ⌥** once for the writing popover: **Draft** writes new text, **Rewrite** changes what's there, **Insert** places your exact words, and **Remember** saves a note. Tap again to switch. |
 | **Speak where you type** | **Ask about your work** |
 | ![The writing popover listening, with a live transcript under the caret](docs/images/remora-dictation.png) | ![The chat bar under the notch listing three open items](docs/images/remora-chat.png) |
-| Hold **right ⌥** to dictate, review the live transcript, then insert it or use it as an edit. | Open the chat bar to recall a decision, find what you left open, or see where your time went. |
+| Hold **right ⌥** to dictate, review the live transcript, then use it in **Draft**, **Rewrite** or **Insert**. | Open the chat bar to recall a decision, find what you left open, or see where your time went. |
 
 Ask chat “What routines have you noticed?” for possible recurring work with dates and window
 titles. You can rename or dismiss a suggestion, ask for a draft, or set a recurring prompt.
@@ -64,9 +64,16 @@ Enabling meeting recording also requires macOS system audio recording permission
 ## Writing and chat
 
 - Tap **right ⌥** to open the writing popover in **Rewrite** for selected text or **Draft** at the
-  caret. Type a prompt in **Draft** and press Return to draft text at the caret. In an excluded app,
-  Draft tells you that only what you submit in the popover can be sent to ChatGPT.
-  Choose **Insert** to place your text exactly as written. Tap again to cycle through the modes.
+  caret. Tap again to switch modes:
+
+  | Mode | What it does |
+  |---|---|
+  | **Draft** | Writes new text from your prompt at the caret, or in place of the selection. |
+  | **Rewrite** | Changes the selected text, or the whole field with no selection, as you ask. |
+  | **Insert** | Places your exact words at the caret, or in place of the selection. |
+  | **Remember** | Saves the selection, or text you type or paste, as a note. Your text stays as it is. |
+
+  In an excluded app, Draft tells you that only what you submit in the popover can be sent to ChatGPT.
 - Double-tap **right ⌥** with the popover closed to rewrite a selection. With nothing selected,
   Remora uses the text around the caret to continue the sentence or fill a gap.
 - Click the bar under the notch or at the top center on displays without a notch. You can also
