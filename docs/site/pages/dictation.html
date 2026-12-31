@@ -12,10 +12,13 @@
   <li>Release to finish recording. Review the transcript and correct any words in the popover.</li>
   <li>In <strong>Draft</strong>, press <kbd>Return</kbd> to draft from what you said, or switch to <strong>Insert</strong> and press Return to insert the text exactly as shown. Switch to <strong>Rewrite</strong> to apply a spoken instruction to existing text. Press <kbd>Esc</kbd> to discard the draft.</li>
 </ol>
-<p>For hands-free dictation, tap <kbd>right ⌥</kbd> to open the popover. Choose <strong>Record</strong> to start and <strong>Stop</strong> to review the transcript. Tap the key or choose a mode in the popover before submitting.</p>
+<p>For hands-free dictation, tap <kbd>right ⌥</kbd> to open the popover. Click the microphone beside the Return arrow to start. Click the stop button to review the transcript. Tap the key or choose a mode in the popover before submitting.</p>
+
+<h2 id="dictate-into-chat">Dictate into chat</h2>
+<p>With dictation enabled, click the microphone in the chat composer to start and click it again to stop. Remora adds the words to your draft, and you choose when to send it. Press <kbd>Esc</kbd> to cancel. Your Mac always transcribes chat dictation, even with a saved OpenAI key.</p>
 
 <h2 id="choose-a-language">Choose a language</h2>
-<p>Mac speech recognition uses one language at a time. Pin English (US) or French (France) in the menu bar. The popover also offers a language button when there is no saved transcription key. With <strong>Automatic</strong> selected, Remora uses the last language you dictated in that app, then the default from Settings.</p>
+<p>Mac speech recognition uses one language at a time. Under <strong>Dictation language</strong> in the Remora menu, choose <strong>English</strong>, <strong>French</strong>, or <strong>Automatic</strong>. The popover also offers a language button when there is no saved transcription key. With <strong>Automatic</strong>, Remora uses the last language you dictated in that app, then the default from Settings.</p>
 
 <h2 id="openai-transcription">Use OpenAI for the final transcript</h2>
 <p>To enable it, open <strong>Settings › Dictation › OpenAI transcription</strong>, enter an OpenAI project API key with write access to <code>/v1/audio/transcriptions</code>, and choose <strong>Save and enable</strong>. The key is stored in the macOS Keychain. Use a project in your linked API organization to draw on its credits. When automatic meeting recording is on, Remora also sends eligible meeting app audio and unmuted microphone audio to OpenAI after the recording ends. <a href="@ROOT@docs/privacy/#meeting-audio">Meeting audio and privacy</a></p>

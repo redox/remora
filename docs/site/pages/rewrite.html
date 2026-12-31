@@ -20,16 +20,19 @@
 <ol>
   <li>Select the text you want to change and tap <kbd>right ⌥</kbd> to open the writing popover in <strong>Rewrite</strong>.</li>
   <li>In the popover, enter an instruction such as <code>Make this more direct</code> or <code>Translate to French</code>.</li>
-  <li>Press <kbd>Return</kbd> or choose <strong>Rewrite selection</strong>. The popover stays open so you can refine the new text. Press <kbd>Esc</kbd> or click outside to close it.</li>
+  <li>Press <kbd>Return</kbd> or click the Return arrow. The popover stays open so you can refine the new text. Press <kbd>Esc</kbd> or click outside to close it.</li>
 </ol>
-<p>With no selection, tap <kbd>right ⌥</kbd> once to open the popover and again to switch to <strong>Rewrite</strong>. Enter an instruction and choose <strong>Apply rewrite</strong> to rewrite the whole field. Use <kbd>⇧ Return</kbd> to add a line to an instruction and <strong>Undo</strong> or <kbd>⌘ Z</kbd> to undo the last edit while the popover is open.</p>
+<p>With no selection, tap <kbd>right ⌥</kbd> once to open the popover and again to switch to <strong>Rewrite</strong>. Enter an instruction and press <kbd>Return</kbd> to rewrite the whole field. Use <kbd>⇧ Return</kbd> to add a line to an instruction and the undo arrow or <kbd>⌘ Z</kbd> to undo the last edit while the popover is open.</p>
 <p>With <a href="@ROOT@docs/dictation/">dictation</a> enabled, hold <kbd>right ⌥</kbd> to speak an instruction, then release to review it. Select <strong>Rewrite</strong> before pressing <kbd>Return</kbd> to apply the instruction.</p>
 
 <h2 id="insert-text">Draft text</h2>
-<p>With no selection, tap <kbd>right ⌥</kbd> to open the popover in <strong>Draft</strong>. Type or dictate what you want Remora to write, then choose <strong>Draft and insert</strong> or press <kbd>Return</kbd>. To draft a replacement for a selection, switch to <strong>Draft</strong> before submitting. Choose <strong>Insert</strong> and press Return to insert your typed or dictated text exactly as shown.</p>
+<p>With no selection, tap <kbd>right ⌥</kbd> to open the popover in <strong>Draft</strong>. Type or dictate what you want Remora to write, then press <kbd>Return</kbd> or click the Return arrow. To draft a replacement for a selection, switch to <strong>Draft</strong> before submitting. Choose <strong>Insert</strong> and press Return to insert your typed or dictated text exactly as shown.</p>
 
 <h2 id="remember">Remember a passage</h2>
-<p>Choose <strong>Remember</strong> to review the selected passage, or type or paste an excerpt. Choose <strong>Save to memory</strong> to keep it. You can switch back to your writing prompt at any time before saving. When the selection is unavailable or restricted, Remember opens an empty note.</p>
+<p>Choose <strong>Remember</strong> to review the selected passage, or type or paste an excerpt. Choose <strong>Save to memory</strong> to keep it. You can switch back to your writing prompt at any time before saving. When the selection is unavailable or restricted, Remember opens an empty note. Find your notes later in <a href="@ROOT@docs/memory/#saved-notes"><strong>Settings › Memory › Notes</strong></a>. To save selections from an ignored app or site, set its rule to <a href="@ROOT@docs/data-controls/#manual-saves-only">Manual saves only</a>.</p>
+
+<h2 id="google-docs">Keep the popover near the text in Google Docs</h2>
+<p>In Chrome, open <strong>Tools › Accessibility</strong> in Google Docs and enable <strong>Turn on screen magnifier support</strong>. Docs then reports where the caret is, so the writing popover can open beside it. Without a reported position, the popover opens near the mouse pointer.</p>
 
 <h2 id="ask-in-a-field">Ask in a field</h2>
 <p>At the start of an empty field, type a question after <code>/q</code> and double-tap the rewrite key.</p>
@@ -37,5 +40,5 @@
 <p>Remora uses available context to answer in place. For follow-up questions, use <a href="@ROOT@docs/chat/">chat</a>.</p>
 
 <h2 id="privacy-and-permissions">Privacy and permissions</h2>
-<p>Secure fields and password managers refuse the rewrite key. In other places Remora doesn’t capture, Draft and insert can send only your typed or reviewed spoken prompt to ChatGPT. Operations that use the contents of the field need the on-device model there. While capture is paused in an otherwise allowed window, a cloud rewrite can use the field alone. See the <a href="@ROOT@docs/privacy/#how-model-routing-works">routing table</a> for details.</p>
+<p>Secure fields and password managers refuse the rewrite key. In other places Remora doesn’t capture, Draft can send only your typed or reviewed spoken prompt to ChatGPT. Operations that use the contents of the field need the on-device model there. While capture is paused in an otherwise allowed window, a cloud rewrite can use the field alone. See the <a href="@ROOT@docs/privacy/#how-model-routing-works">routing table</a> for details.</p>
 <p>Change the rewrite key, fallback chord, sounds, and popover gestures in <strong>Settings › Shortcuts</strong>.</p>

@@ -29,10 +29,8 @@ memory is then used to:
   user-defined exclusions by app, site, window title, URL or path. Names, emails and phone numbers
   are kept; secrets are not.
 - **Rewrite key:** a single modifier key (right ⌥) rewrites, fixes or drafts text in place.
-- **Dictation:** off by default; hold the fn (🌐) key to talk and release to insert; a double-tap,
-  or holding the key with left Control, latches it until pressed again; a short sound when it
-  starts and stops. The microphone is only needed when dictation is on, and macOS's own
-  "Press 🌐 key to" setting should be set to Do Nothing.
+- **Dictation:** off by default; hold a key to talk and release to finish; a short sound when it
+  starts and stops.
 - **Chat:** a slim bar near the top of the screen for questions about your memory, which can also
   change settings and exclusions when asked.
 - **Proactive messages:** occasional briefs and nudges built from memory.
@@ -48,5 +46,7 @@ memory is then used to:
 - One app process plus a small MCP helper, open source under the MIT License.
 - A visible capture indicator, and explicit Connect buttons for MCP clients rather than silent
   registration.
-- No import of Goldfish data, and Goldfish should not run at the same time (both use right ⌥ and
-  fn).
+- Dictation uses the rewrite key instead of fn (🌐), and release opens the transcript for review
+  before anything is inserted. Goldfish inserts on release, and latches with a double-tap or with
+  left Control. Hands-free dictation in Remora starts from the microphone in the writing popover.
+- No import of Goldfish data, and Goldfish should not run at the same time (both use right ⌥).

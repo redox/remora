@@ -59,10 +59,18 @@ Everything is stored on your Mac, in `~/Library/Application Support/Remora/remor
 - Saved notes are redacted and indexed locally when you save them. Search or delete them in
   Settings › Memory › Notes. Disabling chat access or deleting a note while chat access is on
   prevents earlier chat from being sent again. Earlier replies stay visible until you clear chat.
-- **Delete all data** (Settings › Privacy) removes captures, derived memory, chat history,
-  reminders, recorded and imported meetings, and saved notes. It disconnects meeting sources, switches off
-  recording access for chat and MCP, switches off chat access to imported meetings and saved notes,
-  and keeps exclusions and other preferences.
+- **Delete all data** (Settings › Privacy) removes captures, activity history, derived memory,
+  writing history, chat history, reminders, recorded and imported meetings, and saved notes. It
+  disconnects meeting sources, switches off recording access for chat and MCP, and switches off chat
+  access to imported meetings and saved notes. It keeps:
+  - your ignore list and other preferences, including the last dictation language used in each app;
+  - time rules you added, including their project names, apps, sites and title text;
+  - the log of model calls (times, job types, models, token counts, status and estimated costs),
+    which holds no prompts or answers;
+  - your ChatGPT sign-in, any saved OpenAI transcription key, MCP client connections and
+    diagnostic logs.
+- **Time Machine backups** include Remora's memory. Deleting data in Remora doesn't remove copies
+  already in your backups.
 
 ## What leaves your Mac
 
@@ -84,8 +92,9 @@ Everything is stored on your Mac, in `~/Library/Application Support/Remora/remor
   the recording ends. Your API project handles usage and billing.
 - **Update checks and downloads from GitHub (`github.com` and its release-asset hosts)**, which
   see your IP address and the app version.
-- **Dictation language models**, which macOS downloads from Apple the first time you dictate in a
-  language (see Dictation below).
+- **On-device language models**: dictation models, which macOS downloads from Apple the first
+  time you dictate in a language (see Dictation below), and the semantic search model, which macOS
+  downloads from Apple if you choose Download in Settings › Memory.
 - **Granola**, only if you choose to connect it. Remora signs in through
   `mcp-auth.granola.ai` and sends read requests to `mcp.granola.ai` with the session credential,
   sync filters and identifiers from Granola. Quill and compatible local sources use a loopback
@@ -124,7 +133,8 @@ Dictation is off by default. When on, Apple's speech recognition provides the li
 default final transcript. macOS downloads speech models from Apple as needed. The microphone audio
 is kept in memory for the session and is never written to disk by Remora.
 
-The mic in the chat composer transcribes on your Mac. Stopping adds the words to your draft.
+The mic in the chat composer always transcribes on your Mac, even with a saved OpenAI key.
+Stopping adds the words to your draft.
 Choosing Send submits the reviewed text as a regular chat message.
 
 **Draft and insert** and **Rewrite** can send the reviewed transcript as text using the writing

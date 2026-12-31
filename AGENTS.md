@@ -38,7 +38,7 @@ RemoraKit modules (dependencies point downwards):
 - `Capture` (AX snapshotting, exclusions, `CapturePolicy`, `SnapshotPolicy`, the `AXQueue`), `Indicator`
 - `Input` (focused field, insertion, hotkeys, `FieldRefusal`), `LLM` (SIWC auth, Responses client, routing, costs), `LLMTestSupport` (`FakeLLMClient`)
 - `Embeddings`, `Retrieval` (FTS5 + embeddings, `DerivedPolicy`, `PromptEscaping`)
-- `Rewrite`, `Dictation`, `Memory` (pipelines, scheduler, budget), `MCPServer`
+- `Rewrite`, `Dictation`, `Memory` (pipelines, scheduler), `MCPServer`
 - `Assistant` (chat agent, tools and actions, proactive briefs and nudges, reminders), `ChatBar`, `ClientConfig` (MCP client config edits), `Lifecycle` (install location, updates policy, onboarding flow)
 
 ## Commands
@@ -131,6 +131,6 @@ should open the matching `SKILL.md` before starting):
 | [remora-privacy](.claude/skills/remora-privacy/SKILL.md) | anything that captures, stores, sends, logs, notifies or deletes user data |
 | [remora-database](.claude/skills/remora-database/SKILL.md) | adding a table, column, migration, setting or store; writing from a background job |
 | [remora-accessibility](.claude/skills/remora-accessibility/SKILL.md) | reading or writing other apps' text, the rewrite key, insertion, capture, hotkeys |
-| [remora-llm](.claude/skills/remora-llm/SKILL.md) | prompts, a new model job, chat tools and actions, cost and budget |
+| [remora-llm](.claude/skills/remora-llm/SKILL.md) | prompts, a new model job, chat tools and actions, cost and usage limits |
 | [remora-verify](.claude/skills/remora-verify/SKILL.md) | finishing any change: what to run, what to report, what stays manual |
 | [remora-release](.claude/skills/remora-release/SKILL.md) | signing, updates (Sparkle), the release script, open-source hygiene |

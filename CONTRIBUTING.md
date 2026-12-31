@@ -106,5 +106,6 @@ Client query selection and answer wording require separate evaluation.
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, on a macOS runner with
-the newest Xcode: `scripts/check-public.sh --selftest`, `scripts/check-public.sh`, `make test`, then `make ci-build` (an unsigned Debug
+the newest Xcode: `scripts/check-public.sh --selftest`, `scripts/check-public.sh`,
+`scripts/test_github_release.py`, `make test`, then `make ci-build` (an unsigned Debug
 build). It needs no secrets and never signs anything.

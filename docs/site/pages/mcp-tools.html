@@ -30,4 +30,4 @@
 <p>Wiki tools accept <code>person</code>, <code>project</code>, <code>topic</code>, <code>tool</code>, or <code>org</code> as a <code>type</code> filter.</p>
 
 <h2 id="usage">Usage</h2>
-<p><code>get_usage</code> returns model call counts, token counts, and estimated costs. It takes optional <code>since</code> (default seven days ago) and <code>group_by</code> (<code>day</code>, <code>job_type</code>, or <code>model</code>, default <code>day</code>). The cost is an API-equivalent estimate. A null estimate means there is no price entry for the model.</p>
+<p><code>get_usage</code> returns model call counts, token counts, and estimated costs. It takes optional <code>since</code> (default seven days ago) and <code>group_by</code> (<code>day</code>, <code>job_type</code>, or <code>model</code>, default <code>day</code>). The cost is an API-equivalent estimate. A null estimate means there is no price entry for the model. While background work is paused after a ChatGPT usage limit, <code>background.backoff_until</code> gives the time of the next attempt. Otherwise it is null.</p>
