@@ -21,13 +21,23 @@ import Testing
         }
     }
 
-    /// The Rewrite demo shows the popover for an editable field, which offers every mode.
-    @Test func homepageDemoShowsTheWritingModesInOrder() throws {
+    /// Every popover mock-up shows an editable field, which offers every mode, and its Return arrow
+    /// carries the selected mode's action name as its tooltip, as `EditBarView` does.
+    @Test func homepagePopoversShowTheWritingModesInOrder() throws {
         let home = try String(contentsOf: Self.pages.appendingPathComponent("home.html"), encoding: .utf8)
-        let demo = try #require(home.range(of: "id=\"demo-rewrite\""))
-        let toolbar = try #require(home[demo.upperBound...]
-            .firstMatch(of: /(?s)<div class="demo-toolbar"[^>]*>(.*?)<\/div>/)).output.1
-        let labels = toolbar.matches(of: /<span[^>]*>([^<]*)<\/span>/).map { String($0.output.1) }
-        #expect(labels.filter { $0 != "×" } == EditVoiceRoute.Mode.allCases.map(\.rawValue))
+        let popovers = home.matches(of: /(?s)<section class="demo-remora demo-editor"[^>]*>(.*?)<\/section>/)
+            .map { String($0.output.1) }
+        #expect(popovers.count == 5)
+        for popover in popovers {
+            let modes = try #require(popover.firstMatch(of: /(?s)<div class="demo-modes">(.*?)<\/div>/)).output.1
+            let labels = modes.matches(of: /<span[^>]*>([^<]*)<\/span>/).map { String($0.output.1) }
+            #expect(labels == EditVoiceRoute.Mode.allCases.map(\.rawValue))
+
+            let selected = try #require(modes.firstMatch(of: /<span class="demo-selected">([^<]*)<\/span>/)).output.1
+            let mode = try #require(EditVoiceRoute.Mode(rawValue: String(selected)))
+            let title = mode.actionTitle(replacesSelection: mode == .edit)
+            #expect(popover.contains("title=\"\(title) (Return)\""))
+            #expect(!popover.contains(">\(title)<"), "\(title) is a tooltip, not a visible label")
+        }
     }
 }
