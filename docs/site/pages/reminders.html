@@ -10,7 +10,7 @@
     <tr><td>Prompt</td><td>“Every weekday at 16:00, summarize what I worked on today.”</td><td>Runs a read-only chat task. For interval schedules, at least 60 minutes between firings.</td></tr>
   </tbody>
 </table>
-<p>Ask “What reminders are active?” to list them, or “Cancel my Monday report reminder” to remove one. Up to 50 reminders can be active. A reminder missed during sleep fires once after wake and then resumes its schedule. Prompt reminders depend on model availability and background budget.</p>
+<p>Ask “What reminders are active?” to list them, or “Cancel my Monday report reminder” to remove one. Up to 50 reminders can be active. A reminder missed during sleep fires once after wake and then resumes its schedule. Prompt reminders need an available model. If one comes due while Remora is waiting after a ChatGPT usage limit, you get a message that it couldn’t run.</p>
 
 <h2 id="briefs-and-nudges">Briefs and nudges</h2>
 <ul>
@@ -18,7 +18,7 @@
   <li><strong>Evening wrap at 16:00.</strong> Recaps progress and open work. A missed wrap can arrive before midnight.</li>
   <li><strong>Nudges from 09:00 to 19:00.</strong> Surface an item that may need attention. Remora sends up to three per day, at least 90 minutes apart.</li>
 </ul>
-<p>These times are local. Briefs and nudges need background memory and enough eligible evidence. They use the background model budget.</p>
+<p>These times are local. Briefs and nudges need background memory and enough eligible evidence. They pause while Remora waits after a ChatGPT usage limit.</p>
 
 <h2 id="notification-controls">Notification controls</h2>
-<p>Use <strong>Settings › Notifications</strong> to turn proactive messages on or off or send a test notification. The proactive switch controls briefs and nudges. Your reminders can still notify when it is off. macOS notification permissions control whether alerts appear outside chat.</p>
+<p>Use <strong>Settings › Notifications</strong> to turn proactive messages on or off or send a test notification. The proactive switch controls briefs, nudges, and the weekly check for <a href="@ROOT@docs/chat/#recurring-routines">new routines</a>. Your reminders can still notify when it is off. macOS notification permissions control whether alerts appear outside chat.</p>

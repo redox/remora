@@ -5,12 +5,12 @@
   <thead><tr><th scope="col">Page</th><th scope="col">Controls</th></tr></thead>
   <tbody>
     <tr><td>General</td><td>Open at login, replay onboarding, acknowledgements, and updates when available.</td></tr>
-    <tr><td>Account</td><td>Sign in with ChatGPT, sign out, and choose available models.</td></tr>
-    <tr><td>Usage</td><td>View calls, token counts, and estimated costs by day, job, or model.</td></tr>
-    <tr><td>Privacy</td><td>Check permissions, change exclusions, pause or resume capture, and delete stored data.</td></tr>
+    <tr><td>Account</td><td>Sign in with ChatGPT or sign out. Choose the small and large models, use the on-device model when available, and change <strong>Job routing</strong>. <strong>Forget this Mac’s registration…</strong> signs out and clears the registration Remora created.</td></tr>
+    <tr><td>Usage</td><td>View estimated cost, calls, tokens, and problems for today, 7 days, or 30 days, with a live call log. <a href="#usage-and-cost">Usage and cost</a></td></tr>
+    <tr><td>Privacy</td><td>Check permissions, edit the ignore list, pause or resume capture, and delete stored data.</td></tr>
     <tr><td>Appearance</td><td>Choose the chat bar position and text size, change hover and idle behavior, and show the optional window capture badge.</td></tr>
-    <tr><td>Identity</td><td>Edit the profile Remora uses for rewrites and chat.</td></tr>
-    <tr><td>Memory</td><td>Toggle background processing, choose memory language and retention, browse the wiki and chronicles, and edit time rules.</td></tr>
+    <tr><td>Identity</td><td>Edit the profile Remora uses for rewrites and chat, regenerate it, or restore an earlier version.</td></tr>
+    <tr><td>Memory</td><td>Toggle background processing, choose memory language and retention, check semantic search, browse the wiki and chronicles, edit time rules, and manage <a href="@ROOT@docs/memory/#saved-notes">saved notes</a>.</td></tr>
     <tr><td>Meeting sources</td><td>Configure recording, connected sources, and access for chat and MCP clients. Choose Open Meetings to browse your library. <a href="@ROOT@docs/meeting-sources/">Meeting sources</a></td></tr>
     <tr><td>Notifications</td><td>Manage proactive messages and macOS notification permission, or send a test notification.</td></tr>
     <tr><td>Shortcuts</td><td>Configure the rewrite key, writing popover gestures, fallback shortcut, and sounds.</td></tr>
@@ -21,6 +21,7 @@
 </table>
 
 <h2 id="usage-and-cost">Usage and cost</h2>
+<p>Choose <strong>Today</strong>, <strong>7 days</strong>, or <strong>30 days</strong> to see totals, a chart by category, and a breakdown <strong>By job</strong> or <strong>By model</strong>. Click a row in the breakdown to filter the call log. Select a call to see its tokens, duration, status, and cost calculation. The log records no prompts or answers. For the cost of one chat answer, open its <a href="@ROOT@docs/chat/#message-details">message details</a>.</p>
 <p>The Usage tab estimates what a call would cost at API list prices. Remora’s model calls use the allowance on your ChatGPT plan. Use <strong>Manage usage</strong> to check that allowance with ChatGPT. If a model has no price entry, the estimate is unavailable.</p>
-<p>The default daily background budget is 750,000 tokens. Background jobs back off when the plan’s usage limit is reached. Interactive chat can still run while the background budget is exhausted, subject to your plan’s limits.</p>
+<p>Background work shares your plan’s allowance with chat and rewrites, and it can use up that allowance. When your plan reaches its usage limit, Remora pauses background cloud work and tries again later. The wait starts at 15 minutes and grows to at most 12 hours. To limit Remora’s share of your plan, use ChatGPT’s usage settings.</p>
 <p>Use <strong>Edit price table…</strong> to override prices locally at <code>~/Library/Application Support/Remora/model-prices.json</code>. Remora bundles its price table.</p>

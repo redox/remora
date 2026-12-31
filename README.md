@@ -13,7 +13,7 @@ apps read-only access over MCP. Remora uses your ChatGPT plan for rewrite, memor
 | Rewrite in place | Draft or rewrite with a prompt |
 |---|---|
 | ![A selected sentence in a Mail reply with Remora's Writing badge below it](docs/images/remora-rewrite.png) | ![The writing popover in Draft, drafting at the caret, and in Rewrite, rewriting a selection](docs/images/remora-popover.png) |
-| Double-tap **right ⌥** to rewrite the selection, or continue your sentence at the caret. | Tap **right ⌥** once for the writing popover: **Draft** writes new text from your prompt, **Rewrite** changes the selection. Tap again to switch. |
+| Double-tap **right ⌥** to rewrite the selection, or continue your sentence at the caret. | Tap **right ⌥** once for the writing popover: **Draft** writes new text from your prompt, **Rewrite** changes the selection. Tap again to cycle through **Draft**, **Rewrite**, **Insert** and **Remember**. |
 | **Speak where you type** | **Ask about your work** |
 | ![The writing popover listening, with a live transcript under the caret](docs/images/remora-dictation.png) | ![The chat bar under the notch listing three open items](docs/images/remora-chat.png) |
 | Hold **right ⌥** to dictate, review the live transcript, then insert it or use it as an edit. | Open the chat bar to recall a decision, find what you left open, or see where your time went. |
@@ -112,8 +112,8 @@ price, and your real allowance is on ChatGPT's usage page. The built-in prices a
 prices from [models.dev](https://models.dev), fetched 2026-11-20, with a long-context rate above
 272k input tokens. `~/Library/Application Support/Remora/model-prices.json` overrides them field
 by field (`null` keeps the built-in value). A model without a price shows no cost. The default
-models are `gpt-6-luna` (small) and `gpt-6.1-terra` (large). JSON answers (MCP tools, chat tool
-results) carry a `generated_by` field with the estimate.
+models are `gpt-6-luna` (small) and `gpt-6.1-terra` (large). Model-generated items in
+JSON answers (MCP tools, chat tool results) carry a `generated_by` field with the estimate.
 
 ## MCP
 
@@ -157,8 +157,9 @@ workspace permissions. [Quill setup](https://www.quillmeetings.com/docs/mcp) ·
 
 ## Updates
 
-Remora checks for updates every hour and installs them automatically when you are idle. Turn this
-off in Settings › General ("Install updates automatically"), where "Check for Updates…" also lives.
+Remora checks for updates every hour and installs them automatically when you are idle, or
+after a day as soon as its current work is done. Turn this off in Settings › General ("Install
+updates automatically"), where "Check for Updates…" also lives.
 
 ## Uninstall
 

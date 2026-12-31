@@ -18,7 +18,7 @@
 <p>Optional <a href="@ROOT@docs/dictation/#transcript-cleanup">transcript cleanup</a> uses an on-device model for Mac transcripts. Background memory and chat can send relevant allowed excerpts to OpenAI. On request, routine discovery can include window titles, app or site names, dates, and focus times in the chat request.</p>
 
 <h2 id="dictation-audio">Dictation audio</h2>
-<p>The live transcript uses Mac speech recognition. Drafting and editing use the reviewed text. If you save an API key for <a href="@ROOT@docs/dictation/#openai-transcription">OpenAI transcription</a>, Remora sends eligible writing audio when dictation finishes to <code>api.openai.com/v1/audio/transcriptions</code> under that API project. OpenAI detects the language from the audio. Paused, private, excluded, and unverifiable contexts use Mac speech recognition. Remora keeps audio in memory, discards it when the draft is dismissed, and stores the key separately in the macOS Keychain.</p>
+<p>The live transcript uses Mac speech recognition. Drafting and editing use the reviewed text. <a href="@ROOT@docs/dictation/#dictate-into-chat">Dictation into chat</a> always stays on your Mac until you send the text. If you save an API key for <a href="@ROOT@docs/dictation/#openai-transcription">OpenAI transcription</a>, Remora sends eligible writing audio when dictation finishes to <code>api.openai.com/v1/audio/transcriptions</code> under that API project. OpenAI detects the language from the audio. Paused, private, excluded, and unverifiable contexts use Mac speech recognition. Remora keeps audio in memory, discards it when the draft is dismissed, and stores the key separately in the macOS Keychain.</p>
 
 <h2 id="meeting-audio">Meeting audio</h2>
 <p>Automatic meeting recording captures the meeting app’s output and your microphone while the call shows it is unmuted. Google Meet in Chrome can include audio from other tabs, even when those sites have different exclusions. With a transcription key saved in Dictation settings, Remora keeps verified audio compressed in memory and sends it to OpenAI after recording ends under your API project for automatic language detection. Each request can include up to 200 spelling hints selected from the verified title and captions. When background memory is enabled, eligible written captures cited by the local wiki can contribute recurring brands and project jargon. Only the selected terms accompany the audio. Without a key, Apple Speech transcribes the audio on your Mac in the selected language.</p>
@@ -26,7 +26,7 @@
 
 <h2 id="where-data-is-kept">Where data is kept</h2>
 <ul>
-  <li><code>~/Library/Application Support/Remora/remora.sqlite</code> holds captures, memory, chat history, recorded meetings and meeting imports.</li>
+  <li><code>~/Library/Application Support/Remora/remora.sqlite</code> holds captures, memory, saved notes, chat history, recorded meetings, and meeting imports.</li>
   <li>ChatGPT and Granola credentials and the optional transcription API key are stored separately in the macOS Keychain.</li>
   <li>Remora logs operational events, counts, and codes. Captured text, model prompts and replies, transcripts, and credentials are excluded from logs.</li>
 </ul>
@@ -39,7 +39,9 @@
 <h2 id="network-and-connected-clients">Network and connected clients</h2>
 <ul>
   <li>OpenAI handles sign-in and model requests under your ChatGPT account.</li>
-  <li>Configured app updates use GitHub Releases. macOS gets dictation language models from Apple.</li>
+  <li>If you save a transcription key, <code>api.openai.com/v1/audio/transcriptions</code> receives eligible dictation and meeting audio under your API project.</li>
+  <li>If you connect Granola, <code>mcp-auth.granola.ai</code> and <code>mcp.granola.ai</code> handle sign-in and read requests.</li>
+  <li>Configured app updates use GitHub Releases. macOS gets dictation language models and the optional semantic search model from Apple.</li>
   <li>Connected <a href="@ROOT@docs/mcp/">MCP clients</a> read through a local server and control any onward transfer.</li>
 </ul>
 <p>The Remora app has no backend, telemetry, analytics, or crash reporting service.</p>

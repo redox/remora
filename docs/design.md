@@ -155,7 +155,7 @@ every call in the range, so totals are exact; only the log table stops at the ne
 matching rows, and says so. Selecting a call shows its tokens, effort, backend, duration, error code, what kind of item
 it produced and the cost calculation at the current price table's rates. `llm_calls` holds
 accounting only, so the pane never shows prompt or output text. Every surface (this pane, MCP
-`usage`, provenance) reads the stored `est_cost_usd`, so they agree; calls recorded while their
+`get_usage`, provenance) reads the stored `est_cost_usd`, so they agree; calls recorded while their
 model had no price are backfilled with the current table at launch and whenever the pane opens,
 and a stored cost is never rewritten. The trade-off is that a call's cost uses the prices in force
 when it ran, or at its first backfill, so editing a price does not reprice history; the detail

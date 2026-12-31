@@ -9,15 +9,26 @@
     <tr><td>Wiki</td><td>Pages about people, projects, topics, tools, and organizations. Facts retain source references when available.</td></tr>
     <tr><td>Working memory</td><td>Recent threads, commitments, and items that may need attention.</td></tr>
     <tr><td>Identity</td><td>A profile for chat and rewrites. Edit it in <strong>Settings › Identity</strong> to correct what Remora knows about you.</td></tr>
+    <tr><td>Saved notes</td><td>Passages you choose to keep with <strong>Remember</strong> or add yourself. <a href="#saved-notes">Saved notes</a></td></tr>
   </tbody>
 </table>
 
 <h2 id="browse-memory">Browse memory</h2>
-<p>Open <strong>Settings › Memory</strong> and use <strong>Browse</strong> to switch between the wiki and chronicles. In chat, ask for a recent summary or use a title, person, or app name to narrow the search.</p>
+<p>Open <strong>Settings › Memory</strong> and use <strong>Browse</strong> to switch between <strong>Wiki</strong>, <strong>Chronicles</strong>, <strong>Time rules</strong>, and <strong>Notes</strong>. In chat, ask for a recent summary or use a title, person, or app name to narrow the search.</p>
+
+<h2 id="saved-notes">Saved notes</h2>
+<p>Save a passage with <a href="@ROOT@docs/rewrite/#remember">Remember</a> in the writing popover, or open <strong>Settings › Memory › Notes</strong> and choose <strong>New note</strong>. In Notes, you can also search your notes, open one to read it, or delete it. Remora redacts recognized secrets before it saves a note. Notes stay until you delete them.</p>
+<p><strong>Use saved notes in chat</strong> is off by default. When it is on, chat can send relevant excerpts to OpenAI when you ask a question. Turning it off, or deleting a note while it is on, stops Remora from sending earlier chat messages to the model again. MCP clients can’t read saved notes.</p>
+
+<h2 id="identity-history">Identity history</h2>
+<p>Remora refreshes your identity weekly. It keeps lines you add and doesn’t bring back lines you delete. To refresh sooner, choose <strong>Regenerate now</strong> in <strong>Settings › Identity</strong>. <strong>History</strong> lists the last 10 versions and shows whether you or Remora wrote each one. Open a version and choose <strong>Restore</strong> to use it again.</p>
+
+<h2 id="semantic-search">Semantic search</h2>
+<p>With Apple’s language model installed, Remora can find chronicles and wiki content by meaning as well as by keyword. The search runs on your Mac. Check <strong>Semantic search</strong> under <strong>Settings › Memory › Status</strong>. If the model is missing, choose <strong>Download</strong>. Keyword search works without it.</p>
 
 <h2 id="time-rules">Track time by project</h2>
 <p>Use <strong>Time rules</strong> in <strong>Settings › Memory</strong> to associate activity with a project. Remora uses recorded focus time and the rules to build a time ledger. Ask chat “How much time did I spend on the website project this week?”</p>
 
 <h2 id="retention-and-background-work">Retention and background work</h2>
 <p>Raw captures are kept for 30 days by default. Older captures become eligible for deletion once summarized, except when cited by a wiki fact or open item. Derived memory stays until you delete it.</p>
-<p><strong>Settings › Memory</strong> controls background processing, raw capture retention, and the language used for generated memory. To stop collecting new text as well, <a href="@ROOT@docs/data-controls/#pause-capture">pause capture</a>. Background model work has a daily token budget and backs off when your ChatGPT plan reaches its usage limit.</p>
+<p><strong>Settings › Memory</strong> controls background processing, raw capture retention, and the language used for generated memory. To stop collecting new text as well, <a href="@ROOT@docs/data-controls/#pause-capture">pause capture</a>. When your ChatGPT plan reaches its usage limit, background cloud work pauses and tries again later. <a href="@ROOT@docs/settings/#usage-and-cost">Usage and cost</a></p>

@@ -4,8 +4,11 @@
 <p>By default, the chat bar sits below the notch on your main display, or at the top center if that display has no notch. Click it, hover over it when <strong>Open on hover</strong> is enabled, or choose <strong>Open chat</strong> from the Remora menu. You can also double-tap the rewrite key outside a text field in supported contexts.</p>
 <p>Use <strong>Pin chat</strong> in the header to keep the panel open when you click elsewhere. To resize, click the bar to open it, then drag an edge. In <strong>Settings › Appearance</strong>, change the bar’s position, text size, auto-hide, and dimming behavior.</p>
 
+<h2 id="open-in-a-window">Open chat in a window</h2>
+<p>Choose <strong>Open in window</strong> in the chat header to move the conversation, your draft, and any running answer into a regular window. That window can appear in screenshots and screen sharing. The floating chat bar asks macOS to leave it out of both. Close the window to return to the bar.</p>
+
 <h2 id="ask-about-activity">Ask about activity</h2>
-<p>Type in <strong>Ask Remora</strong>. Press <kbd>Return</kbd> to send or <kbd>⇧ Return</kbd> for a new line. Specify a name, app, title, or time window when you know one. Remora searches available captures and derived memory.</p>
+<p>Type in <strong>Ask Remora</strong>. Press <kbd>Return</kbd> to send or <kbd>⇧ Return</kbd> for a new line. Specify a name, app, title, or time window when you know one. Remora searches available captures and derived memory. To speak your question, click the microphone in the composer. <a href="@ROOT@docs/dictation/#dictate-into-chat">Dictate into chat</a></p>
 <ul>
   <li>“What did Sam say about the review in Slack yesterday?”</li>
   <li>“What was I working on before lunch?”</li>
@@ -13,8 +16,11 @@
 </ul>
 <p>Chat history is stored locally and retained for up to 90 days. Long conversations may be summarized. Use <strong>Edit</strong> below your latest message to revise it and send it again. Actions already completed stay in effect.</p>
 
-<h2 id="ask-about-meetings">Ask about imported meetings</h2>
-<p>To ask “What did we decide about pricing in the launch review?”, first import your notes and enable chat access in <strong>Settings › Meeting sources</strong>. Meeting excerpts used in the answer may be sent to OpenAI under your ChatGPT account. <a href="@ROOT@docs/meeting-sources/#chat-access">Allow chat to search imports</a></p>
+<h2 id="ask-about-meetings">Ask about meetings</h2>
+<p>To ask “What did we decide about pricing in the launch review?”, first record the call or import its notes, then allow access in <strong>Settings › Meeting sources</strong>. Turn on <strong>Use recordings in chat</strong> for recorded calls, or <strong>Let Remora chat search imported meetings</strong> for imports. Both are off by default. Meeting excerpts used in the answer may be sent to OpenAI under your ChatGPT account. <a href="@ROOT@docs/meeting-sources/#chat-access">Allow chat to search imports</a></p>
+
+<h2 id="message-details">See what an answer cost</h2>
+<p>Click <strong>Message details</strong>, the info button below an answer. It shows the total estimated cost, then the purpose, model, tokens, and cost of each model call, and the tools used. Costs are estimates at API list prices, not a bill. For all calls, open <a href="@ROOT@docs/settings/#usage-and-cost">Settings › Usage</a>.</p>
 
 <h2 id="ask-chat-to-act">Ask chat to act</h2>
 <p>Chat can create or cancel a reminder, add an exclusion, pause capture, update your identity, change supported settings, or correct a wiki fact. A confirmation card appears for sensitive actions and for actions in a turn that has read captured or other untrusted data. Some actions include an undo control in the response.</p>
@@ -22,4 +28,5 @@
 
 <h2 id="recurring-routines">Discover recurring routines</h2>
 <p>Ask “What routines have you noticed?” Remora looks for pairs of named windows visited in the same order within 45 minutes, on at least three days in the last 28 local days, using current exclusions. Treat the results as suggestions based on dates, window titles, and focus times.</p>
+<p>With background memory and proactive messages on, Remora also checks weekly once it has seven days of history, and posts new findings in chat.</p>
 <p>Ask to rename or dismiss a suggestion and confirm the action. If you want a draft, ask for one in chat. To repeat the work on a schedule, explicitly ask for a recurring prompt.</p>

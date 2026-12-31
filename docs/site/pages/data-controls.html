@@ -6,7 +6,7 @@
 <p>Pause discards pending meeting recordings and suspends meeting sync, meeting searches from chat, and recording searches from MCP clients. You can still browse existing imports in the <strong>Meetings</strong> window. <a href="@ROOT@docs/meeting-sources/#manage-imports">Manage meeting imports</a></p>
 
 <h2 id="exclusion-rules">Exclusion rules</h2>
-<p>In <strong>Settings › Privacy</strong>, add one case-insensitive exclusion per entry. For the current window, the capture menu can also offer <strong>Never capture this app</strong> or <strong>Never capture this site</strong>.</p>
+<p>Exclusions are in the <strong>Ignore list</strong> in <strong>Settings › Privacy</strong>. Add one case-insensitive rule per entry. For the current window, the capture menu can also offer <strong>Never capture this app</strong> or <strong>Never capture this site</strong>.</p>
 <table>
   <thead><tr><th scope="col">Rule example</th><th scope="col">Matches</th></tr></thead>
   <tbody>
@@ -19,9 +19,21 @@
 </table>
 <p>Some AI chat apps and sites and terminal apps are seeded as removable exclusions. Built-in protections for sensitive contexts apply independently. Adding an exclusion stops new capture for matching contexts and hides matching past captures from retrieval. Previously derived memory can remain on disk.</p>
 
+<h2 id="manual-saves-only">Allow manual saves from an ignored app or site</h2>
+<p>Each app or site rule in the ignore list is set to <strong>Fully ignored</strong> or <strong>Manual saves only</strong>. Both block background capture. With <strong>Manual saves only</strong>, <a href="@ROOT@docs/rewrite/#remember">Remember</a> can fill in the text you selected in that app or site so you can review and save it. Title, address, and path rules don’t offer this choice.</p>
+<p>With any setting, you can type or paste text into a blank note. Remember also opens a blank note while capture is paused, and in private windows and other contexts with built-in protection.</p>
+
 <h2 id="forget-specific-captures">Forget specific captures</h2>
 <p>In chat, ask “Forget what you saw in Safari about the travel booking yesterday.” Review the proposed forget action before confirming it. Remora deletes the matching captures and removes memory that was derived only from them. Review your identity if it still mentions that context.</p>
 <p>Chat messages from before the forget stay visible until you clear the chat. Remora stops replaying those messages to the model in future turns.</p>
 
 <h2 id="delete-all-data">Delete all data</h2>
-<p>In <strong>Settings › Privacy</strong>, choose <strong>Delete all data…</strong> and type <code>yes</code>. This permanently deletes captures, activity history, summaries, wiki, identity, chat history, reminders, recorded meetings and imported meetings. Remora also clears delivered notifications, disconnects meeting sources, and turns off chat access to imports and recording access for chat and MCP. Exclusions and other preferences are kept.</p>
+<p>In <strong>Settings › Privacy</strong>, choose <strong>Delete all data…</strong> and type <code>yes</code>. This permanently deletes captures, activity history, summaries, wiki, identity, writing history, saved notes, chat history, reminders, recorded meetings, and imported meetings. Remora also clears delivered notifications and disconnects meeting sources. It turns off chat access to saved notes and imports, and recording access for chat and MCP.</p>
+<p>Remora keeps the following:</p>
+<ul>
+  <li>Your ignore list and other preferences, including the last dictation language used in each app.</li>
+  <li>Time rules you added, including their project names, apps, sites, and title text.</li>
+  <li>The log of model calls behind <strong>Settings › Usage</strong>. It holds times, job types, models, token counts, status, and estimated costs, with no prompts or answers.</li>
+  <li>Your ChatGPT sign-in, any saved OpenAI transcription key, MCP client connections, and diagnostic logs.</li>
+</ul>
+<p>Time Machine backups include Remora’s memory. Deleting data in Remora doesn’t remove copies already in your backups.</p>
